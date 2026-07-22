@@ -6,8 +6,16 @@
 <title>Pariya Central Primary — Report Card System</title>
 
 <!-- ============================================================
-     PARIYA CENTRAL PRIMARY REPORT CARD SYSTEM  — Version 3.2
-     Changes in v3.2 (this version):
+     PARIYA CENTRAL PRIMARY REPORT CARD SYSTEM  — Version 3.3
+     Changes in v3.3 (this version):
+       • Term Summary box now shows on First & Second Term too, not just Third
+       • First Term:  only 1st Avg shown; Ann. Avg/Grade/Position blank ("—")
+       • Second Term: 1st + 2nd Avg shown; Ann. Avg/Grade/Position blank ("—")
+       • Third Term:  Ann. Avg/Grade/Position only shown if BOTH 1st and 2nd
+         term averages were actually found on the sheet — otherwise blank ("—")
+       • Annual Remark only shown once all 3 terms are genuinely present;
+         normal per-term remark shown otherwise
+     Changes in v3.2:
        • CLASS_LINKS now has separate first/second/third CSV per class
        • Term buttons load ONLY the correct term CSV (no more shared data bug)
        • Student portal fetches fresh CSV per term (correct term data)
@@ -24,7 +32,7 @@
      ============================================================ -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 <style>
@@ -194,7 +202,7 @@
   to   { opacity:1; transform:translateY(0); }
 }
 .tab-panel.active { animation: fadeInUp 0.28s ease; }
-.stat-card, .class-card, .section-big-card {
+.class-card, .section-big-card {
   animation: fadeInUp 0.3s ease both;
 }
 
@@ -331,7 +339,6 @@
 
 @media (max-width: 600px) {
   .dash-nav-brand span { display: none; }
-  .stats-row { grid-template-columns: repeat(2,1fr); }
   .class-grid { grid-template-columns: 1fr; }
   .sidebar { width: 85vw; max-width: 300px; }
 }
@@ -489,9 +496,6 @@ body {
 .dash-main { flex: 1; padding: 20px 16px 16px; overflow-y: auto; }
 
 /* Stats */
-.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 22px; }
-.stat-card { background: var(--dash-card); border: 1px solid var(--dash-border); border-radius: var(--radius); padding: 14px 12px; }
-.stat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dash-muted); }
 .stat-value { font-size: 20px; font-weight: 900; color: var(--dash-accent); line-height: 1.1; margin: 3px 0; }
 .stat-sub   { font-size: 10px; color: var(--dash-muted); font-weight: 600; }
 
@@ -571,14 +575,19 @@ body {
    REPORT CARD — "POSITIVE IMPACT" TEMPLATE REDESIGN
    Colour roles (layered on top of the school's existing brand vars):
      --rc-navy   : header text / borders            (= var(--primary))
-     --rc-green  : "REPORT SHEET" pill + Domains box header
+     --rc-green  : "REPORT SHEET" pill
      --rc-blue   : Academic Performance banner + subject table header
-     --rc-orange : Keys to Grading / Keys to Rating headers
-     --rc-purple : QR Code Verification header
+     --rc-purple : QR code border / caption (in signature row)
      --rc-red    : Final remarks / signature box border
    ============================================================ */
 :root {
-  --rc-navy:   var(--primary);
+  /* NOTE: these are intentionally FLAT literal values (not var(--primary))
+     because chained custom properties (a variable whose value is another
+     variable) are unreliable in html2canvas/html2pdf's PDF export and in
+     some print engines — they can silently fail to resolve. --rc-navy is
+     kept in sync with the school's brand colour (--primary: #5C3317) by
+     value, not by reference. */
+  --rc-navy:   #5C3317;
   --rc-green:  #1F7A3D;
   --rc-green-bg: #E9F6EE;
   --rc-blue:   #1E4FA0;
@@ -606,11 +615,11 @@ body {
 .school-logo-img { width:78px; height:78px; object-fit:contain; }
 .rc-title-block { flex:1; text-align:center; padding-top:2px; }
 .rc-title-block h2 {
-  color:var(--rc-navy); font-size:22px; font-weight:900; letter-spacing:0.02em;
+  color:var(--rc-navy); font-size:26px; font-weight:900; letter-spacing:0.02em;
   margin:0 0 3px; text-transform:uppercase; line-height:1.1;
 }
-.rc-title-block .rc-address { font-size:11px; font-weight:700; color:#2A1810; margin:0 0 3px; }
-.rc-title-block .rc-contact { font-size:10.5px; font-weight:700; color:var(--rc-navy); display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+.rc-title-block .rc-address { font-size:13px; font-weight:700; color:#2A1810; margin:0 0 3px; }
+.rc-title-block .rc-contact { font-size:12px; font-weight:700; color:var(--rc-navy); display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
 .rc-title-block .rc-contact span { display:inline-flex; align-items:center; gap:4px; }
 .rc-photo-box {
   flex:0 0 auto; width:64px; height:64px; border-radius:8px;
@@ -619,8 +628,10 @@ body {
 }
 .rc-photo-box img { width:100%; height:100%; object-fit:cover; }
 
-.rc-motto { text-align:center; font-size:13px; font-weight:900; color:#2A1810; margin:4px 0 8px; }
+.rc-motto { text-align:center; font-size:15px; font-weight:900; color:#2A1810; margin:3px 0 0; }
 .rc-motto span { color:var(--rc-navy); }
+
+.rc-divider { border:0; border-top:1.5px solid var(--rc-navy); opacity:0.35; margin:8px 0; }
 
 /* ── Green "TERM REPORT SHEET" banner pill ─────────────────── */
 .rc-banner-wrap { text-align:center; margin-bottom:8px; }
@@ -631,13 +642,38 @@ body {
 }
 
 /* ── Bordered info box with student bio-data fields ────────── */
-.rc-infobox { border:1.5px solid var(--rc-navy); border-radius:10px; padding:8px 12px; margin-bottom:10px; }
-.rc-info-row { display:flex; flex-wrap:wrap; gap:4px 14px; padding:3px 0; font-size:11px; font-weight:800; }
-.rc-info-row + .rc-info-row { border-top:1px dashed rgba(61,35,20,0.18); }
+.rc-infobox { border:2px solid var(--rc-navy); border-radius:10px; padding:9px 14px; margin-bottom:10px; }
+.rc-info-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 14px; padding:3px 0; font-size:13px; font-weight:800; }
+.rc-info-row + .rc-info-row { border-top:1.5px solid var(--rc-navy); }
 .rc-field { display:inline-flex; align-items:baseline; gap:4px; white-space:nowrap; }
 .rc-field .rc-label { color:var(--rc-navy); font-weight:900; }
 .rc-field .rc-value { border-bottom:1px solid rgba(42,24,16,0.5); min-width:60px; display:inline-block; padding:0 2px; font-weight:800; color:#2A1810; text-align:center; }
-.rc-info-row.rc-final .rc-value { font-weight:900; color:var(--rc-navy); font-size:12px; }
+.rc-info-row.rc-final .rc-value { font-weight:900; color:var(--rc-navy); font-size:14px; }
+
+/* ── Two-column layout: left mini-table (Name/Overall Total/Average/
+   Grade/Position) + right column (remaining bio-data fields) ────── */
+.rc-info-cols { display:flex; gap:0; }
+.rc-info-col-left {
+  flex:0 0 30%; display:flex; flex-direction:column;
+  border-right:1.5px solid var(--rc-navy); padding-right:8px; margin-right:8px;
+}
+.rc-info-col-mid {
+  flex:0 0 33%; display:flex; flex-direction:column;
+  border-right:1.5px solid var(--rc-navy); padding-right:8px; margin-right:8px;
+}
+.rc-info-col-right { flex:1; display:flex; flex-direction:column; min-width:0; }
+.rc-info-line {
+  display:flex; justify-content:space-between; align-items:baseline;
+  gap:4px; padding:4px 0; font-size:13.5px; font-weight:800;
+}
+.rc-info-line + .rc-info-line { border-top:1.5px solid var(--rc-navy); }
+.rc-info-line .rc-label { color:var(--rc-navy); font-weight:900; white-space:nowrap; }
+.rc-info-line .rc-value {
+  border-bottom:1px solid rgba(42,24,16,0.5); flex:1; margin-left:4px; min-width:0;
+  display:inline-block; padding:0 2px; font-weight:800; color:#2A1810; text-align:center;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.rc-info-col-left .rc-info-line .rc-value { font-weight:900; color:var(--rc-navy); font-size:14.5px; }
 
 /* ── Blue "Academic Performance" banner ────────────────────── */
 .rc-perf-banner {
@@ -649,7 +685,7 @@ body {
 /* Subject table */
 .card-subjects { margin-bottom:10px; }
 .card-subjects table { width:100%; border-collapse:collapse; }
-.card-subjects th, .card-subjects td { border:1px solid var(--rc-blue); padding:3px 4px !important; font-size:10.5px; font-weight:800; color:#2A1810; text-align:center; }
+.card-subjects th, .card-subjects td { border:1px solid var(--rc-blue); padding:4.5px 5px !important; font-size:12.5px; font-weight:800; color:#2A1810; text-align:center; }
 .card-subjects td:nth-child(2) { text-align:left; }
 .card-subjects thead th { background:var(--rc-blue-bg); color:var(--rc-blue); }
 .card-subjects tbody td { background:#fff; }
@@ -662,26 +698,7 @@ body {
 .annual-summary-box th { background:var(--rc-navy); color:#fff; padding:4px 3px; font-size:9.5px; font-weight:800; border:1px solid var(--rc-navy); text-align:center; }
 .annual-summary-box td { background:#fff; padding:4px 3px; font-size:9.5px; font-weight:800; border:1px solid rgba(0,0,0,0.15); text-align:center; color:#2A1810; }
 
-/* ── 3-column footer: Domains | Keys | QR ──────────────────── */
-.rc-triple-row { display:flex; gap:8px; align-items:stretch; margin-bottom:10px; }
-.rc-box { flex:1; border-radius:8px; overflow:hidden; border:1.5px solid rgba(0,0,0,0.12); display:flex; flex-direction:column; }
-.rc-box-head { color:#fff; font-size:10px; font-weight:900; text-align:center; padding:5px 4px; letter-spacing:0.03em; text-transform:uppercase; }
-.rc-domains-box .rc-box-head { background:var(--rc-green); }
-.rc-domains-box table { width:100%; border-collapse:collapse; font-size:9.5px; flex:1; }
-.rc-domains-box td { padding:2.5px 6px !important; border-bottom:1px solid var(--rc-green-bg); font-weight:800; color:#2A1810; }
-.rc-domains-box td.rc-dom-rating { text-align:right; width:34px; border-left:1px solid var(--rc-green-bg); }
-
-.rc-keys-box .rc-box-head { background:var(--rc-orange); }
-.rc-keys-box .rc-keys-sub { font-size:9px; font-weight:900; color:var(--rc-orange); background:var(--rc-orange-bg); text-align:center; padding:2px; text-transform:uppercase; letter-spacing:0.03em; }
-.rc-keys-box table { width:100%; border-collapse:collapse; font-size:9px; }
-.rc-keys-box th, .rc-keys-box td { border:1px solid var(--rc-orange-bg); padding:2px 3px !important; font-weight:800; color:#2A1810; text-align:center; }
-.rc-keys-box thead th { background:var(--rc-orange-bg); color:var(--rc-orange); }
-
-.rc-qr-box .rc-box-head { background:var(--rc-purple); }
-.rc-qr-box .rc-qr-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px; }
-.rc-qr-box .rc-qr-caption { font-size:8.5px; font-weight:700; color:var(--rc-purple); text-align:center; }
-
-.pos-plain { font-weight:900; color:var(--rc-navy); font-size:15px; display:block; }
+.pos-plain { font-weight:900; color:var(--rc-navy); font-size:17px; display:block; }
 
 /* ── Red-bordered remarks / signature footer ───────────────── */
 .rc-remarks-box { border:1.5px solid var(--rc-red); border-radius:8px; padding:8px 12px; }
@@ -689,14 +706,23 @@ body {
 .rc-remark-line .rc-label { color:var(--rc-red); font-weight:900; margin-right:4px; }
 .rc-remark-line + .rc-remark-line { border-top:1px dashed rgba(192,57,43,0.25); }
 
-.bottom-row { display:flex; justify-content:space-between; align-items:center; margin-top:8px; gap:8px; }
+/* ── Signature row: Form Master | QR code + Date | Principal ──── */
+.bottom-row { display:flex; justify-content:space-between; align-items:flex-end; margin-top:16px; gap:8px; }
 .signature-block { width:30%; text-align:center; display:flex; flex-direction:column; justify-content:flex-end; }
-.signature-block img.sig-img { max-width:100%; height:28px; object-fit:contain; margin-bottom:-5px; opacity:0.9; }
+.signature-block img.sig-img { max-width:100%; height:42px; object-fit:contain; margin-bottom:-5px; opacity:0.9; }
 .sig-line    { border-top:1.5px solid #1A0F08; margin:4px auto 2px; width:75%; }
-.sig-caption { font-size:10px; color:var(--muted); margin-top:2px; }
+.sig-caption { font-size:11px; color:var(--muted); margin-top:2px; }
+
+.rc-mid-col {
+  flex:0 0 auto; display:flex; flex-direction:column; align-items:center;
+  justify-content:flex-end; gap:3px; text-align:center;
+}
+.rc-qr-caption { font-size:8.5px; font-weight:700; color:var(--rc-purple); }
+.rc-mid-date { font-size:10.5px; font-weight:800; color:#2A1810; }
+.rc-mid-date .rc-label { margin-right:3px; }
 
 .qr-code-container {
-  width:88px; height:88px; background:#fff; padding:1px;
+  width:78px; height:78px; background:#fff; padding:1px;
   border:1px solid var(--rc-purple);
   display:flex; align-items:center; justify-content:center;
 }
@@ -704,8 +730,8 @@ body {
 
 .card-dl-btn {
   background:var(--rc-purple); color:#fff; border:0;
-  padding:4px 8px; border-radius:8px;
-  font-weight:900; cursor:pointer; font-size:9.5px;
+  padding:3px 7px; border-radius:8px;
+  font-weight:900; cursor:pointer; font-size:9px;
 }
 
 /* ============================================================
@@ -1048,21 +1074,52 @@ body {
   * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
   body > * { display:none !important; }
   body > #printContainer { display:block !important; }
+  body > #tt-print-mount  { display:block !important; }
+
+  /* Testimonial certificates printed via Print All — one per page,
+     scaled up to fill the printed A4 page instead of appearing small
+     in the middle of the sheet. The certificate's fixed pixel design
+     (640 x 906px) is close to the A4 ratio, so it is uniformly scaled
+     with a transform (keeping every border/font/position proportional)
+     rather than resized, which would break the fixed-px layout. */
+  #printContainer .cert-print-page {
+    display:flex !important; justify-content:center; align-items:flex-start;
+    page-break-after:always !important; margin:0 !important;
+    overflow:visible !important; width:100% !important;
+  }
+  #printContainer .cert-print-page:last-child { page-break-after:avoid !important; }
+  #printContainer .cert-print-page .cert-portrait-wrapper,
+  #printContainer .cert-print-page.cert-portrait-wrapper {
+    width:auto !important; max-width:none !important; margin:0 !important;
+  }
+  #printContainer .cert-print-page .cert-testimonial {
+    transform:scale(1.19);
+    transform-origin: top center;
+  }
 
   .card {
     margin:0 !important; padding:6mm !important;
     page-break-after:always !important;
-    page-break-inside:avoid !important;
-    height:280mm !important;
+    page-break-inside:auto !important;
+    /* NOTE: a fixed height (was 280mm) overflowed real report cards —
+       schools with 11-13+ subjects plus the remarks/signature box run
+       taller than a single fixed A4 height, which was corrupting the
+       printed/PDF output. Let each card size itself to its own content
+       instead, and let the browser paginate naturally. */
+    min-height:auto !important; height:auto !important;
     border:2.5px solid var(--border) !important;
     outline:2.5px solid var(--border) !important;
     position:relative;
-    transform:scale(0.97); transform-origin:top center;
     background:#fff !important; color:#2A1810 !important;
     box-sizing:border-box !important;
   }
   .card:last-child { page-break-after:avoid !important; }
   .card-dl-btn, .qr-wrap > button { display:none !important; }
+
+  /* If a card's content is long enough to need a 2nd page, keep each
+     self-contained block from being split awkwardly across the break */
+  .rc-header, .rc-infobox, .rc-perf-banner, .annual-summary-box,
+  .rc-remarks-box { page-break-inside:avoid !important; }
 
   /* Preserve subject table borders */
   .card-subjects table { border-collapse:collapse !important; }
@@ -1072,7 +1129,7 @@ body {
   .card-subjects tbody tr:nth-child(even) td { background:var(--rc-blue-bg) !important; }
 
   /* Preserve bio-data info box */
-  .rc-infobox { border:1.5px solid var(--rc-navy) !important; }
+  .rc-infobox { border:2px solid var(--rc-navy) !important; }
   .rc-banner { background:var(--rc-green) !important; color:#fff !important; }
   .rc-perf-banner { background:var(--rc-blue) !important; color:#fff !important; }
 
@@ -1082,19 +1139,13 @@ body {
   .annual-summary-box th { background:var(--rc-navy) !important; color:#fff !important; border:1px solid var(--rc-navy) !important; }
   .annual-summary-box td { background:#fff !important; border:1px solid rgba(0,0,0,0.15) !important; }
 
-  /* Preserve Domains / Keys / QR triple row */
-  .rc-box { border:1.5px solid rgba(0,0,0,0.12) !important; }
-  .rc-domains-box .rc-box-head { background:var(--rc-green) !important; color:#fff !important; }
-  .rc-keys-box .rc-box-head { background:var(--rc-orange) !important; color:#fff !important; }
-  .rc-keys-box thead th { background:var(--rc-orange-bg) !important; color:var(--rc-orange) !important; }
-  .rc-keys-box .rc-keys-sub { background:var(--rc-orange-bg) !important; color:var(--rc-orange) !important; }
-  .rc-qr-box .rc-box-head { background:var(--rc-purple) !important; color:#fff !important; }
+  /* Preserve QR code container border */
   .qr-code-container { border:1px solid var(--rc-purple) !important; }
 
   /* Preserve remarks and signature section borders */
   .rc-remarks-box { border:1.5px solid var(--rc-red) !important; }
   .sig-line { border-top:1.5px solid #1A0F08 !important; }
-  .bottom-row { border-top:1px solid rgba(0,0,0,0.1) !important; padding-top:8px !important; }
+  .bottom-row { border-top:1px solid rgba(0,0,0,0.1) !important; padding-top:14px !important; }
 
   .card::after {
     content:""; position:absolute; inset:0; opacity:0.05; pointer-events:none;
@@ -1303,11 +1354,6 @@ body {
 }
 .badge-primary { background: var(--ad-emerald-lt); color: #3E4F2A; }
 
-/* Stats row — keep old IDs working */
-.stats-row { display: none; } /* replaced by ad-hero-grid */
-
-/* Old dash-tabs replaced by ad-tab-bar */
-.dash-tabs { display: none; }
 /* Re-show tab-panels */
 .tab-panel { display: none; }
 .tab-panel.active { display: block; animation: fadeInUp .24s ease; }
@@ -1420,17 +1466,6 @@ body {
 }
 .btn-back-dash:hover { border-color: var(--dash-green); color: var(--dash-accent); }
 
-/* Progress Tracker */
-.progress-tracker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-.progress-card {
-  background: var(--dash-card); border: 1px solid var(--dash-border);
-  border-radius: var(--radius); padding: 14px;
-}
-.progress-card-title { font-size: 11px; font-weight: 800; color: var(--dash-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
-.progress-bar-wrap { background: var(--dash-border); border-radius: 999px; height: 8px; overflow: hidden; margin-bottom: 6px; }
-.progress-bar-fill { height: 100%; border-radius: 999px; background: var(--dash-green); transition: width 0.5s ease; }
-.progress-pct { font-size: 20px; font-weight: 900; color: var(--dash-accent); }
-.progress-detail { font-size: 11px; color: var(--dash-muted); font-weight: 600; margin-top: 4px; }
 
 /* Analytics */
 .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
@@ -1501,8 +1536,6 @@ body {
 
 /* Responsive adjustments */
 @media (max-width: 480px) {
-  .stats-row { grid-template-columns: repeat(2, 1fr); }
-  .progress-tracker-grid { grid-template-columns: 1fr; }
   .analytics-grid { grid-template-columns: 1fr; }
   .term-btn-row { flex-direction: column; }
   .dash-tabs { gap: 4px; }
@@ -2085,6 +2118,129 @@ canvas.pa-chart {
 }
 
 /* ══════════════════════════════════════════════════════
+   TESTIMONIAL CERTIFICATE (Primary 6 Graduation)
+   Flat, front-facing digital-certificate design — no paper
+   texture, no shadows/glare — a clean vector-style layout
+   with a navy Greek-key border, modelled on the school's
+   official testimonial.
+   ══════════════════════════════════════════════════════ */
+.cert-portrait-wrapper { width: 100%; max-width: 640px; margin: 0 auto; }
+.cert-testimonial {
+  width: 640px; min-height: 906px;
+  position: relative;
+  background: #FDFBF3;
+  font-family: 'Manrope', sans-serif;
+  page-break-inside: avoid;
+  padding: 26px;
+  box-sizing: border-box;
+}
+.cert-gk-strip-top, .cert-gk-strip-bottom {
+  position: absolute; left: 0; right: 0; height: 24px; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='20' height='20' fill='%23142e6e'/%3E%3Cpath d='M0 14 H6 V6 H14 V14 H20' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-size: 20px 24px;
+}
+.cert-gk-strip-top { top: 0; }
+.cert-gk-strip-bottom { bottom: 0; }
+.cert-gk-strip-left, .cert-gk-strip-right {
+  position: absolute; top: 0; bottom: 0; width: 24px; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect width='20' height='20' fill='%23142e6e'/%3E%3Cpath d='M14 0 V6 H6 V14 H14 V20' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+  background-repeat: repeat-y; background-size: 24px 20px;
+}
+.cert-gk-strip-left { left: 0; }
+.cert-gk-strip-right { right: 0; }
+.cert-gk-corner {
+  position: absolute; width: 24px; height: 24px; background: #142e6e; z-index: 2;
+}
+.cert-gk-corner::after {
+  content: ''; position: absolute; inset: 4px; border: 2px solid #fff;
+}
+.cert-testimonial-inner {
+  position: absolute; top: 32px; left: 32px; right: 32px; bottom: 32px;
+  border: 2px solid #142e6e; border-radius: 2px; z-index: 1;
+  padding: 30px 36px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center;
+  overflow: hidden; background: #FDFBF3;
+}
+/* small bracket ornaments at the 4 corners of the inner frame */
+.cert-testi-bracket {
+  position: absolute; width: 20px; height: 20px; z-index: 3; pointer-events: none;
+}
+.cert-testi-bracket.tl { top: 30px; left: 30px; border-top: 3px solid #142e6e; border-left: 3px solid #142e6e; }
+.cert-testi-bracket.tr { top: 30px; right: 30px; border-top: 3px solid #142e6e; border-right: 3px solid #142e6e; }
+.cert-testi-bracket.bl { bottom: 30px; left: 30px; border-bottom: 3px solid #142e6e; border-left: 3px solid #142e6e; }
+.cert-testi-bracket.br { bottom: 30px; right: 30px; border-bottom: 3px solid #142e6e; border-right: 3px solid #142e6e; }
+/* passport placeholder accent (top right) — moved down ~2cm below the
+   school name/address so it no longer overlaps or crosses the school name */
+.cert-testi-passport-mark { position: absolute; top: 155px; right: 56px; width: 90px; height: 76px; z-index: 2; pointer-events: none; }
+.cert-testi-passport-mark .l1 { position: absolute; top: 0; right: 0; width: 78px; height: 2px; background: #C0272D; }
+.cert-testi-passport-mark .l2 { position: absolute; top: 0; right: 0; width: 2px; height: 76px; background: #C0272D; }
+.cert-testi-passport-mark .txt {
+  position: absolute; top: 16px; right: 18px; font-size: 11px; font-weight: 700; color: #9a9a9a;
+  transform: rotate(38deg); transform-origin: right top; letter-spacing: 1px; opacity: .55;
+  font-family: 'Manrope', sans-serif;
+}
+.cert-testi-header-row {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  margin-bottom: 4px; position: relative; z-index: 1; width: 100%;
+}
+.cert-testi-school-name { font-size: 25px; font-weight: 900; color: #142e6e; text-align: center; letter-spacing: .4px; line-height: 1.2; text-transform: uppercase; }
+.cert-testi-school-sub  { font-size: 12.5px; color: #161616; text-align: center; font-weight: 800; margin-top: 3px; text-transform: uppercase; letter-spacing: .3px; }
+.cert-testi-title {
+  font-family: 'UnifrakturCook', 'Great Vibes', cursive; font-weight: 700; font-size: 46px; color: #C0272D;
+  margin: 16px 0 0; text-align: center; line-height: 1; position: relative; z-index: 1;
+}
+.cert-testi-title-underline { width: 200px; height: 2px; background: #C0272D; margin: 8px 0 16px; position: relative; z-index: 1; }
+.cert-testi-whom    { font-size: 17px; font-weight: 800; color: #161616; text-align: center; position: relative; z-index: 1; }
+.cert-testi-certify { font-size: 16px; font-weight: 700; color: #232323; margin: 3px 0 20px; text-align: center; position: relative; z-index: 1; }
+.cert-testi-name {
+  font-family: 'Manrope', sans-serif; font-size: 30px; font-weight: 800; color: #142e6e;
+  text-transform: uppercase; letter-spacing: .6px;
+  border-bottom: 1.5px solid #222; padding: 0 30px 8px; margin-bottom: 16px;
+  min-width: 66%; text-align: center; position: relative; z-index: 1;
+}
+.cert-testi-classarm { font-size: 11px; color: #6b6b6b; font-style: italic; margin: -10px 0 16px; position: relative; z-index: 1; }
+.cert-testi-line {
+  font-size: 17px; font-weight: 700; color: #1c1c1c; margin: 5px 0; line-height: 1.6;
+  width: 100%; box-sizing: border-box; text-align: justify; text-align-last: justify;
+  position: relative; z-index: 1;
+}
+.cert-testi-yearrow {
+  font-size: 17px; font-weight: 700; color: #1c1c1c; margin: 16px 0 12px;
+  width: 100%; box-sizing: border-box; text-align: justify; text-align-last: justify;
+  position: relative; z-index: 1;
+}
+.cert-testi-yearrow b { text-decoration: underline; text-underline-offset: 3px; color: #142e6e; font-family: 'Manrope',sans-serif; padding: 0 8px; }
+.cert-testi-conduct {
+  font-size: 17px; font-weight: 700; margin: 4px 0 30px;
+  width: 100%; box-sizing: border-box; text-align: justify; text-align-last: justify;
+  position: relative; z-index: 1;
+}
+.cert-testi-conduct b { text-decoration: underline; text-underline-offset: 3px; color: #142e6e; }
+.cert-testi-namesign-row {
+  display: flex; justify-content: space-between; width: 100%; max-width: 480px;
+  margin: 6px 0 auto; font-size: 17px; font-weight: 800; color: #1c1c1c;
+  position: relative; z-index: 1;
+}
+.cert-testi-namesign-row .field-line {
+  display: inline-block; border-bottom: 1.3px solid #333; min-width: 150px; margin-left: 8px;
+  color: #142e6e; font-weight: 800; text-align: center; padding-bottom: 2px;
+}
+.cert-testi-seals-row {
+  display: flex; justify-content: space-between; align-items: flex-end; width: 100%;
+  margin-top: 24px; position: relative; z-index: 1;
+}
+.cert-testi-stamp-block, .cert-testi-sig-block { text-align: center; width: 165px; }
+/* Stamp design removed per request — left blank, with just a signature-style
+   line above the "STAMP" label, matching the Headteacher's Sign block. */
+.cert-testi-stamp-blank { height: 66px; }
+.cert-testi-stamp-label { font-size: 10px; font-weight: 800; color: #222; letter-spacing: 1px; margin-top: 4px; }
+.cert-testi-seal-svg { width: 82px; height: 82px; margin: 0 auto 8px; display: block; }
+.cert-testi-sig-img { height: 66px; max-width: 160px; object-fit: contain; display: block; margin: 0 auto 3px; transform: rotate(-5deg); }
+.cert-testi-sig-line { border-top: 1.3px solid #333; width: 100%; margin: 2px 0; }
+.cert-testi-sig-title { font-size: 10px; font-weight: 800; color: #1c1c1c; letter-spacing: .6px; margin-top: 2px; }
+
+
+/* ══════════════════════════════════════════════════════
    CA TRACKER TAB — Custom Styles
    ══════════════════════════════════════════════════════ */
 .cat-term-btn {
@@ -2263,11 +2419,80 @@ canvas.pa-chart {
 .tt-empty-state { text-align:center; padding:40px 20px; color: var(--ad-ink3); }
 .tt-empty-state i { font-size:36px; margin-bottom:12px; opacity:.5; display:block; }
 
-@media print {
-  body * { visibility:hidden; }
-  #tt-print-mount, #tt-print-mount * { visibility:visible; }
-  #tt-print-mount { position:absolute; top:0; left:0; width:100%; }
+/* ============================================================
+   START CUSTOM EDIT SECTION — Teacher Portal
+   Purpose: Styling for the standalone Teacher Dashboard (login,
+   welcome hero, profile, My Classes drill-down: class → subject →
+   term → scores). All classes are prefixed "t-" to avoid clashing
+   with existing admin/student styles.
+   ============================================================ */
+.t-hero-banner {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--ad-indigo) 0%, #8B5A2B 100%);
+  border-radius: var(--ad-r-lg); padding: 26px 28px;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  box-shadow: var(--ad-shadow-md); margin-bottom: 20px; color: #fff;
 }
+.t-hero-banner::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: rgba(255,255,255,.08);
+}
+.t-hero-banner::after {
+  content: ''; position: absolute; bottom: -80px; right: 60px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: rgba(255,255,255,.06);
+}
+.t-hero-avatar {
+  width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: 800; color: #fff; position: relative; z-index: 1;
+}
+.t-hero-text { position: relative; z-index: 1; flex: 1; min-width: 200px; }
+.t-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 4px; }
+.t-hero-name { font-size: 22px; font-weight: 900; line-height: 1.25; margin-bottom: 4px; }
+.t-hero-sub { font-size: 12.5px; opacity: .9; font-weight: 500; }
+.t-hero-badge {
+  position: relative; z-index: 1; font-size: 11px; font-weight: 700;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+}
+
+.t-section-title { font-size: 14px; font-weight: 800; color: var(--ad-ink); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.t-section-title i { color: var(--ad-indigo); }
+
+.t-profile-card { background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: var(--ad-r-lg); box-shadow: var(--ad-shadow-sm); padding: 22px; }
+.t-profile-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--ad-border); }
+.t-profile-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--ad-indigo-lt); border: 2px solid var(--ad-indigo-md); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: var(--ad-indigo); flex-shrink: 0; }
+.t-profile-name { font-size: 17px; font-weight: 900; color: var(--ad-ink); }
+.t-profile-id { font-size: 12px; font-weight: 700; color: var(--ad-indigo); margin-top: 2px; }
+.t-info-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px 20px; }
+.t-info-item { background: var(--ad-bg); border: 1px solid var(--ad-border); border-radius: var(--ad-r-sm); padding: 12px 14px; }
+.t-info-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ad-ink3); margin-bottom: 4px; }
+.t-info-value { font-size: 13.5px; font-weight: 700; color: var(--ad-ink); word-break: break-word; }
+@media (max-width: 600px) { .t-info-grid { grid-template-columns: 1fr; } }
+
+.t-class-taught-block { margin-bottom: 10px; }
+.t-class-taught-label { display: inline-block; margin-right: 6px; }
+
+.t-subject-card {
+  background: var(--ad-surface); border: 1px solid var(--ad-border); border-radius: var(--ad-r-lg);
+  padding: 16px 14px; cursor: pointer; transition: all .18s ease; box-shadow: var(--ad-shadow-sm);
+  text-align: center;
+}
+.t-subject-card:hover { border-color: var(--ad-indigo); transform: translateY(-2px); box-shadow: var(--ad-shadow-md); }
+.t-subject-card-icon { font-size: 22px; margin-bottom: 8px; }
+.t-subject-card-name { font-size: 13.5px; font-weight: 800; color: var(--ad-ink); }
+
+.t-breadcrumb { font-size: 12px; font-weight: 700; color: var(--ad-ink3); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.t-breadcrumb span.current { color: var(--ad-indigo); }
+
+.t-empty-note { font-size: 13px; color: var(--ad-ink3); font-weight: 600; text-align: center; padding: 30px 10px; }
+.t-tab-panel { display: none; }
+.t-tab-panel.active { display: block; animation: fadeInUp .24s ease; }
+/* END CUSTOM EDIT SECTION — Teacher Portal */
+
 </style>
 </head>
 <body>
@@ -2280,7 +2505,7 @@ canvas.pa-chart {
     <!-- Left Hero (desktop only) -->
     <div class="login-hero">
       <div class="login-hero-content">
-        <img class="login-hero-logo" src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="Logo" onerror="this.style.display='none'">
+        <img class="login-hero-logo" src="https://i.postimg.cc/qq1DrzQt/download.png" alt="Logo" onerror="this.style.display='none'">
         <div class="login-hero-title">Pariya Central Primary<br>Report Card System</div>
         <div class="login-hero-sub">Do not be sad</div>
         <div class="hero-stat-cards">
@@ -2298,7 +2523,7 @@ canvas.pa-chart {
         <div class="login-card" style="max-width:420px;width:100%;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
             <div class="login-logo-wrap" style="margin-bottom:0;">
-              <img id="portalLogoImg" src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="School Logo" onerror="this.style.opacity='0'" style="width:52px;height:52px;">
+              <img id="portalLogoImg" src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'" style="width:52px;height:52px;">
             </div>
             <button class="theme-toggle-btn" onclick="toggleTheme()" id="login-theme-btn" title="Toggle theme">🌙</button>
           </div>
@@ -2346,6 +2571,9 @@ canvas.pa-chart {
           <div class="login-switch" style="margin-top:14px;">
             <span style="font-size:11px;color:var(--dash-muted);">🔒 Secure Session</span>
           </div>
+          <div class="login-switch" style="margin-top:8px;">
+            <a onclick="showScreen('screen-teacher-login')">👨‍🏫 Teacher / Staff Login →</a>
+          </div>
         </div>
       </div>
       <div class="copyright-footer">
@@ -2363,7 +2591,7 @@ canvas.pa-chart {
   <div class="login-wrap">
     <div class="login-card">
       <div class="login-logo-wrap">
-        <img src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="School Logo" onerror="this.style.opacity='0'">
+        <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'">
       </div>
       <div class="login-school">
         <h1>Admin Portal</h1>
@@ -2393,7 +2621,7 @@ canvas.pa-chart {
   <div class="login-wrap">
     <div class="login-card">
       <div class="login-logo-wrap">
-        <img src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="School Logo" onerror="this.style.opacity='0'">
+        <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'">
       </div>
       <div class="login-school">
         <h1>Student Portal</h1>
@@ -2425,6 +2653,42 @@ canvas.pa-chart {
 </div>
 
 <!-- ============================================================
+     SCREEN 3B: TEACHER LOGIN
+     ============================================================ -->
+<div id="screen-teacher-login" class="screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'">
+      </div>
+      <div class="login-school">
+        <h1>Teacher Portal</h1>
+        <p>Pariya Central Primary — Staff Access</p>
+      </div>
+      <div style="display:flex;justify-content:center;margin-bottom:18px;">
+        <span class="login-badge" style="background:var(--ad-indigo-lt, rgba(139,90,43,0.15));border-color:var(--ad-indigo-md, rgba(139,90,43,0.3));color:#5C3317;">👨‍🏫 Teacher Access</span>
+      </div>
+      <div id="teacher-login-error" class="login-error">❌ Teacher ID not found. Please check and try again.</div>
+      <label class="form-label">Teacher ID</label>
+      <input id="teacher-id-input" class="form-input" type="text" placeholder="e.g. T001" autocomplete="off">
+      <label class="form-label">Password</label>
+      <div class="input-wrap">
+        <input id="teacher-password-input" class="form-input" type="password" placeholder="Enter password">
+        <button class="pw-toggle" type="button" onclick="togglePasswordVisibility('teacher-password-input',this)">👁</button>
+      </div>
+      <div id="teacher-login-loading" class="loading-bar" style="margin-bottom:12px;display:none;">
+        <div class="spinner"></div><span>Signing in…</span>
+      </div>
+      <button class="btn-login" id="teacher-login-btn" style="background:linear-gradient(135deg,#5C3317,#8B5A2B);box-shadow:0 4px 16px rgba(92,51,23,0.3);" onclick="teacherLogin()">Sign In →</button>
+      <div class="login-switch"><a onclick="showScreen('screen-portal')">← Back to portal</a></div>
+    </div>
+  </div>
+  <div class="copyright-footer">
+    © <span>2026 Pariya Central Primary</span>. All Rights Reserved. Designed by <span>Arabo Modibbo</span>
+  </div>
+</div>
+
+<!-- ============================================================
      SCREEN 4: ADMIN DASHBOARD — REDESIGNED
      ============================================================ -->
 <div id="screen-admin-dash" class="screen">
@@ -2435,11 +2699,10 @@ canvas.pa-chart {
       <div class="ad-sb-brand">
         <div class="ad-sb-logo-row">
           <div class="ad-sb-logo">
-            <img src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
+            <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
           </div>
           <div>
             <div class="ad-sb-school">Pariya Central Primary</div>
-            <div class="ad-sb-tagline">For Modern Science &amp; Quran</div>
           </div>
         </div>
       </div>
@@ -2458,6 +2721,12 @@ canvas.pa-chart {
         </button>
         <button class="ad-sb-item" onclick="switchTab('tab-timetable');setAdActive(this);ttShowDashboard();" title="Time Table">
           <i class="fa-solid fa-calendar-days"></i> 📅 Time Table
+        </button>
+        <button class="ad-sb-item" onclick="switchTab('tab-masterlist');setAdActive(this);renderMasterListGrid();" title="Master List">
+          <i class="fa-solid fa-list-check"></i> 🗂️ Master List
+        </button>
+        <button class="ad-sb-item" onclick="switchTab('tab-teacher-directory');setAdActive(this);loadTeacherDirectory();" title="Teacher Directory">
+          <i class="fa-solid fa-chalkboard-user"></i> 👩‍🏫 Teachers
         </button>
 
         <div class="ad-sb-section" style="margin-top:10px;">Analytics</div>
@@ -2576,6 +2845,12 @@ canvas.pa-chart {
           <button class="ad-tab-btn" onclick="switchTab('tab-timetable');setAdTab(this);ttShowDashboard();">
             <i class="fa-solid fa-calendar-days"></i> Time Table
           </button>
+          <button class="ad-tab-btn" onclick="switchTab('tab-masterlist');setAdTab(this);renderMasterListGrid();">
+            <i class="fa-solid fa-list-check"></i> Master List
+          </button>
+          <button class="ad-tab-btn" onclick="switchTab('tab-teacher-directory');setAdTab(this);loadTeacherDirectory();">
+            <i class="fa-solid fa-chalkboard-user"></i> Teachers
+          </button>
           <button class="ad-tab-btn" onclick="switchTab('tab-websites');setAdTab(this)">
             <i class="fa-solid fa-globe"></i> Websites
           </button>
@@ -2637,6 +2912,67 @@ canvas.pa-chart {
                   <div id="reportArea"></div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MASTER LIST TAB ── -->
+        <div id="tab-masterlist" class="tab-panel">
+          <div class="ad-card">
+            <div class="ad-card-header">
+              <div class="ad-card-title">
+                <i class="fa-solid fa-list-check"></i> Master List
+              </div>
+              <div style="font-size:12px;color:var(--ad-ink3);">
+                Every class's student roster, letter-headed and ready to download or print.
+                Primary 6 also gets a Third Term Position List.
+              </div>
+            </div>
+            <div class="ad-card-body">
+              <div class="ad-class-grid" id="masterListGrid"></div>
+              <div id="masterlist-loading" class="loading-bar masterlist-loading-el" style="margin-top:12px;">
+                <div class="spinner"></div>
+                <span>Generating document…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TEACHER DIRECTORY TAB ── -->
+        <div id="tab-teacher-directory" class="tab-panel">
+          <div class="ad-card">
+            <div class="ad-card-header">
+              <div class="ad-card-title">
+                <i class="fa-solid fa-chalkboard-user"></i> Teacher Directory
+              </div>
+              <div style="font-size:12px;color:var(--ad-ink3);">
+                Full teacher list synced from Google Sheets — classes &amp; subjects, letter-headed for download or print.
+              </div>
+            </div>
+            <div class="ad-card-body">
+              <div class="class-detail-toolbar">
+                <input type="text" class="class-search-input" id="teacherDirSearch"
+                       placeholder="🔍 Search by name, phone, ID, class or subject…"
+                       oninput="filterTeacherDirectory()">
+                <button class="btn-report btn-report-outline" onclick="loadTeacherDirectory(true)">
+                  <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+                <button class="btn-report btn-report-primary" onclick="downloadTeacherDirectoryPDF()">
+                  <i class="fa-solid fa-file-pdf"></i> Download PDF
+                </button>
+                <button class="btn-report btn-report-outline" onclick="printTeacherDirectoryDoc()">
+                  <i class="fa-solid fa-print"></i> Print
+                </button>
+              </div>
+
+              <div id="teacherdir-loading" class="loading-bar" style="margin-top:0;margin-bottom:12px;">
+                <div class="spinner"></div>
+                <span>Fetching teacher data…</span>
+              </div>
+
+              <div id="teacherDirStats" style="font-size:12px;font-weight:700;color:var(--ad-ink3);margin-bottom:10px;"></div>
+
+              <div class="student-list-table-wrap" id="teacherDirTableWrap"></div>
             </div>
           </div>
         </div>
@@ -2939,14 +3275,15 @@ canvas.pa-chart {
           </div>
           <div id="award-testimonial" class="award-panel" style="display:none;">
             <div class="section-heading">🎓 Automatic Testimonial Certificate</div>
-            <p style="font-size:12px;color:var(--dash-muted);font-weight:600;margin-bottom:16px;max-width:520px;">
-              Automatically generate testimonial certificates for Primary 6 students who have completed and are graduating from Primary School.
+            <p style="font-size:12px;color:var(--dash-muted);font-weight:600;margin-bottom:16px;max-width:560px;">
+              Automatically generates a testimonial certificate for every Primary 6 student (all arms) found in their class sheet — for students who have completed and are graduating from Primary School. Student's signature is left blank for them to sign; the Head Teacher's signature and school stamp are added automatically.
             </p>
-            <div style="text-align:center;padding:48px 20px;background:var(--dash-card);border:1px dashed var(--dash-border);border-radius:14px;max-width:480px;">
-              <div style="font-size:38px;margin-bottom:10px;">🚧</div>
-              <div style="font-size:16px;font-weight:800;color:var(--dash-accent);margin-bottom:6px;">Coming Soon</div>
-              <div style="font-size:12px;color:var(--dash-muted);font-weight:600;">This feature is being built and will be available in a future update.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <button class="btn-export-pdf" style="background:linear-gradient(135deg,#6B2E3B,#4A2530);" onclick="generateTestimonialCertificates()">🎓 Generate Testimonial Certificates</button>
+              <button class="btn-export-pdf" style="background:linear-gradient(135deg,#1F5B3A,#173F29);" onclick="downloadAllTestimonials()">📥 Download All (One PDF)</button>
+              <button class="btn-export-pdf" style="background:linear-gradient(135deg,#1E3A5F,#142642);" onclick="printAllTestimonials()">🖨️ Print All</button>
             </div>
+            <div id="testimonial-certs-preview" style="margin-top:16px;"></div>
           </div>
         </div>
 
@@ -2967,14 +3304,10 @@ canvas.pa-chart {
               <div class="guide-step"><h4>Class-Specific Report Card Colors</h4><p>Find the section labeled "REPORT CARD — CLASS-SPECIFIC COLOURS". The primary class category can have its own color theme.</p></div>
               <div class="guide-step"><h4>School Name, Motto, Address</h4><p>Find the <code>SCHOOL_CONFIG</code> object and edit: <code>name</code>, <code>motto</code>, <code>address</code>, <code>session</code>, <code>resumption</code>.</p></div>
             </div>
-            <div class="guide-section"><h3>👨‍🏫 Teachers Sheet Structure</h3>
-              <div class="guide-step"><h4>Required Column Headers (Teachers CSV)</h4>
-                <p>Your Teachers Google Sheet must use: <code>TeacherName</code>, <code>ClassCategory</code> (Primary), <code>Subjects</code>, <code>ClassType</code>, <code>Qualification</code>, <code>Phone</code>, <code>Salary</code>, <code>Month1</code>, <code>Month2</code>, <code>Month3</code>.</p>
-              </div>
-            </div>
             <div class="guide-section"><h3>🏆 Awards &amp; Certificates</h3>
               <div class="guide-step"><h4>Best Student Awards (Automatic)</h4><p>Go to Analytics → Load All Analytics first. Then go to Awards → Best Student Award and click Generate. Certificates are produced automatically for all primary classes.</p></div>
               <div class="guide-step"><h4>Certificate Signatures</h4><p>Upload signature images to PostImage and paste direct links into <code>SCHOOL_CONFIG</code>: <code>headmasterSig</code>, <code>primaryFormMasterSig</code>.</p></div>
+              <div class="guide-step"><h4>Testimonial Certificates (Automatic)</h4><p>Go to Awards → Testimonial Certificate and click Generate. It pulls every Primary 6 student (all arms) from their class sheet and produces one testimonial per student, with the Head Teacher's signature and school stamp applied automatically — the student's own signature line is left blank for them to sign.</p></div>
             </div>
             <div class="guide-section"><h3>🔐 Student Term PIN Codes</h3>
               <div class="guide-step"><h4>Term Lock PINs (Student Dashboard)</h4>
@@ -3193,7 +3526,7 @@ canvas.pa-chart {
     <nav class="ad-topbar" style="position:sticky;">
       <div class="ad-topbar-left">
         <div class="ad-sb-logo" style="width:30px;height:30px;">
-          <img src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
+          <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
         </div>
         <div>
           <div class="ad-page-eyebrow">Class Detail</div>
@@ -3249,6 +3582,7 @@ canvas.pa-chart {
           <!-- Toolbar with search and generate button -->
           <div class="class-detail-toolbar">
             <input type="text" class="class-search-input" id="detail-search" placeholder="🔍 Search student by name or admission…" oninput="filterDetailTable()">
+            <input type="text" class="class-search-input" id="detail-formmaster" placeholder="✍️ Form Master name (optional — leave blank to use default)" style="max-width:280px;">
             <button class="btn-gen-all" onclick="generateFromDetail()">📋 Generate All Results</button>
           </div>
 
@@ -3289,11 +3623,10 @@ canvas.pa-chart {
       <div class="sd-sb-brand">
         <div class="sd-sb-logo-row">
           <div class="sd-sb-logo">
-            <img src="https://i.postimg.cc/VvMcYqbb/LOGO.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
+            <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
           </div>
           <div>
             <div class="sd-sb-school">Pariya Central Primary</div>
-            <div class="sd-sb-tagline">For Modern Science &amp; Quran</div>
           </div>
         </div>
       </div>
@@ -3505,6 +3838,260 @@ canvas.pa-chart {
 </div>
 
 <!-- ============================================================
+     SCREEN 4B: TEACHER DASHBOARD
+     START CUSTOM EDIT SECTION — Teacher Portal
+     ============================================================ -->
+<div id="screen-teacher-dash" class="screen">
+  <div class="ad-shell">
+
+    <!-- ── Teacher Sidebar ── -->
+    <aside class="ad-sidebar" id="teacher-sidebar">
+      <div class="ad-sb-brand">
+        <div class="ad-sb-logo-row">
+          <div class="ad-sb-logo">
+            <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="Logo" onerror="this.parentElement.innerHTML='P'">
+          </div>
+          <div>
+            <div class="ad-sb-school">Pariya Central Primary</div>
+          </div>
+        </div>
+      </div>
+      <div class="ad-sb-badge">Teacher Portal</div>
+
+      <nav class="ad-sb-nav">
+        <div class="ad-sb-section">Main</div>
+        <button class="ad-sb-item ad-active" onclick="switchTeacherTab('t-tab-dashboard');setTeacherSbActive(this)">
+          <i class="fa-solid fa-house"></i> Dashboard
+        </button>
+        <button class="ad-sb-item" onclick="switchTeacherTab('t-tab-about');setTeacherSbActive(this)">
+          <i class="fa-solid fa-id-badge"></i> About Me
+        </button>
+        <button class="ad-sb-item" onclick="switchTeacherTab('t-tab-myclasses');setTeacherSbActive(this);teacherResetMyClassesView();">
+          <i class="fa-solid fa-chalkboard"></i> 📚 My Classes
+        </button>
+        <button class="ad-sb-item" onclick="switchTeacherTab('t-tab-masterlist');setTeacherSbActive(this);renderTeacherMasterListGrid();">
+          <i class="fa-solid fa-list-check"></i> 🗂️ Master List
+        </button>
+      </nav>
+
+      <div class="ad-sb-bottom">
+        <div class="ad-sb-user">
+          <div class="ad-sb-user-av" id="teacherSbAvatar">T</div>
+          <span class="ad-sb-user-name" id="teacherSbName">Teacher</span>
+        </div>
+        <button class="ad-sb-logout" onclick="teacherLogout()">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="teacher-sidebar-overlay" onclick="toggleTeacherSidebar()"></div>
+
+    <!-- ── Teacher Main ── -->
+    <div class="ad-main">
+
+      <!-- Teacher Topbar -->
+      <header class="ad-topbar">
+        <div class="ad-topbar-left">
+          <button class="ad-hamburger" onclick="toggleTeacherSidebar()" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <div class="ad-page-eyebrow">Teacher Portal</div>
+            <div class="ad-page-title">My Dashboard</div>
+          </div>
+        </div>
+        <div class="ad-topbar-right">
+          <span class="ad-session-pill">2025/26</span>
+          <button class="ad-icon-btn" onclick="toggleTheme()" title="Toggle theme">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <button class="ad-icon-btn" onclick="teacherLogout()" title="Sign out" style="color:#B3401F;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+          <div class="ad-topbar-avatar" id="teacherTopbarAvatar">T</div>
+        </div>
+      </header>
+
+      <!-- Teacher Content -->
+      <div class="ad-content">
+
+        <!-- ══ TAB: DASHBOARD ══ -->
+        <div id="t-tab-dashboard" class="t-tab-panel active">
+
+          <div class="t-hero-banner">
+            <div class="t-hero-avatar" id="teacherHeroAvatar">T</div>
+            <div class="t-hero-text">
+              <div class="t-hero-eyebrow">Welcome back</div>
+              <div class="t-hero-name" id="teacherWelcomeName">Welcome, Teacher!</div>
+              <div class="t-hero-sub" id="teacherWelcomeSub">Pariya Central Primary — Teacher Portal</div>
+            </div>
+            <div class="t-hero-badge" id="teacherHeroIdBadge">ID: —</div>
+          </div>
+
+          <div class="ad-hero-grid" style="margin-bottom:20px;">
+            <div class="ad-stat-card">
+              <div class="ad-stat-top">
+                <div class="ad-stat-icon ad-c-indigo"><i class="fa-solid fa-school"></i></div>
+                <span class="ad-stat-badge ad-c-indigo">Assigned</span>
+              </div>
+              <div class="ad-stat-value" id="teacherStatClasses">0</div>
+              <div class="ad-stat-label">Classes Teaching</div>
+            </div>
+            <div class="ad-stat-card">
+              <div class="ad-stat-top">
+                <div class="ad-stat-icon ad-c-emerald"><i class="fa-solid fa-book"></i></div>
+                <span class="ad-stat-badge ad-c-emerald">Total</span>
+              </div>
+              <div class="ad-stat-value" id="teacherStatSubjects">0</div>
+              <div class="ad-stat-label">Subjects Teaching</div>
+            </div>
+            <div class="ad-stat-card">
+              <div class="ad-stat-top">
+                <div class="ad-stat-icon ad-c-amber"><i class="fa-solid fa-calendar"></i></div>
+                <span class="ad-stat-badge ad-c-amber">Current</span>
+              </div>
+              <div class="ad-stat-value" style="font-size:18px;padding-top:4px;">2025/26</div>
+              <div class="ad-stat-label">Academic Session</div>
+            </div>
+            <div class="ad-stat-card">
+              <div class="ad-stat-top">
+                <div class="ad-stat-icon ad-c-purple"><i class="fa-solid fa-chalkboard-user"></i></div>
+                <span class="ad-stat-badge ad-c-purple">Role</span>
+              </div>
+              <div class="ad-stat-value" style="font-size:14px;padding-top:6px;">Class Teacher</div>
+              <div class="ad-stat-label">Staff Category</div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-card-header">
+              <div class="ad-card-title"><i class="fa-solid fa-layer-group"></i> Subjects &amp; Classes You Teach</div>
+              <button class="btn-report btn-report-primary" onclick="switchTeacherTab('t-tab-myclasses');setTeacherSbActiveByTab('t-tab-myclasses');teacherResetMyClassesView();">
+                <i class="fa-solid fa-chalkboard"></i> My Classes
+              </button>
+            </div>
+            <div class="ad-card-body" id="teacherDashboardSummary"></div>
+          </div>
+
+        </div>
+
+        <!-- ══ TAB: ABOUT ME ══ -->
+        <div id="t-tab-about" class="t-tab-panel">
+          <div class="t-profile-card">
+            <div class="t-profile-head">
+              <div class="t-profile-avatar" id="teacherProfileAvatar">T</div>
+              <div>
+                <div class="t-profile-name" id="teacherProfileName">—</div>
+                <div class="t-profile-id" id="teacherProfileId">Teacher ID: —</div>
+              </div>
+            </div>
+            <div class="t-info-grid">
+              <div class="t-info-item">
+                <div class="t-info-label"><i class="fa-solid fa-phone"></i> Phone</div>
+                <div class="t-info-value" id="teacherProfilePhone">—</div>
+              </div>
+              <div class="t-info-item">
+                <div class="t-info-label"><i class="fa-solid fa-envelope"></i> Email</div>
+                <div class="t-info-value" id="teacherProfileEmail">—</div>
+              </div>
+              <div class="t-info-item" style="grid-column:1/-1;">
+                <div class="t-info-label"><i class="fa-solid fa-location-dot"></i> Address</div>
+                <div class="t-info-value" id="teacherProfileAddress">—</div>
+              </div>
+            </div>
+            <div class="t-section-title" style="margin-top:20px;"><i class="fa-solid fa-book-open"></i> Classes &amp; Subjects</div>
+            <div id="teacherProfileClasses"></div>
+          </div>
+        </div>
+
+        <!-- ══ TAB: MY CLASSES ══ -->
+        <div id="t-tab-myclasses" class="t-tab-panel">
+
+          <!-- Step 1: Class grid -->
+          <div id="teacherClassesGridWrap">
+            <div class="ad-card">
+              <div class="ad-card-header">
+                <div class="ad-card-title"><i class="fa-solid fa-chalkboard"></i> My Classes</div>
+                <div style="font-size:12px;color:var(--ad-ink3);">Click a class to view the subjects you teach there</div>
+              </div>
+              <div class="ad-card-body">
+                <div class="ad-class-grid" id="teacherClassesGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Subjects for a chosen class -->
+          <div id="teacherSubjectsWrap" style="display:none;">
+            <div class="ad-card">
+              <div class="ad-card-body">
+                <div class="t-breadcrumb">
+                  <a onclick="teacherBackToClasses()" style="cursor:pointer;color:var(--ad-indigo);"><i class="fa-solid fa-arrow-left"></i> My Classes</a>
+                  <span>/</span>
+                  <span class="current" id="teacherSubjectsClassLabel">Class</span>
+                </div>
+                <div class="t-section-title"><i class="fa-solid fa-book"></i> Subjects You Teach in This Class</div>
+                <div class="ad-class-grid" id="teacherSubjectsGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Term selector for a chosen subject -->
+          <div id="teacherTermWrap" style="display:none;">
+            <div class="ad-card">
+              <div class="ad-card-body">
+                <div class="t-breadcrumb">
+                  <a onclick="teacherBackToClasses()" style="cursor:pointer;color:var(--ad-indigo);">My Classes</a>
+                  <span>/</span>
+                  <a onclick="teacherBackToSubjects()" style="cursor:pointer;color:var(--ad-indigo);" id="teacherTermClassCrumb">Class</a>
+                  <span>/</span>
+                  <span class="current" id="teacherTermSubjectLabel">Subject</span>
+                </div>
+                <div class="t-section-title"><i class="fa-solid fa-calendar-check"></i> Select a Term</div>
+                <div class="term-btn-row">
+                  <button class="btn-term-admin" onclick="teacherLoadSubjectScores('First Term', this)">First Term</button>
+                  <button class="btn-term-admin" onclick="teacherLoadSubjectScores('Second Term', this)">Second Term</button>
+                  <button class="btn-term-admin" onclick="teacherLoadSubjectScores('Third Term', this)">Third Term</button>
+                </div>
+                <div id="teacherScoresLoading" class="loading-bar" style="display:none;">
+                  <div class="spinner"></div><span>Fetching student scores…</span>
+                </div>
+                <div id="teacherScoresTableWrap" class="student-list-table-wrap"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ══ TAB: MASTER LIST ══ -->
+        <div id="t-tab-masterlist" class="t-tab-panel">
+          <div class="ad-card">
+            <div class="ad-card-header">
+              <div class="ad-card-title">
+                <i class="fa-solid fa-list-check"></i> Master List
+              </div>
+              <div style="font-size:12px;color:var(--ad-ink3);">
+                Student roster for the classes you teach, letter-headed and ready to download or print.
+              </div>
+            </div>
+            <div class="ad-card-body">
+              <div class="ad-class-grid" id="teacherMasterListGrid"></div>
+              <div id="teacher-masterlist-loading" class="loading-bar masterlist-loading-el" style="margin-top:12px;">
+                <div class="spinner"></div>
+                <span>Generating document…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END CUSTOM EDIT SECTION — Teacher Portal -->
+
+<!-- ============================================================
      START CUSTOM EDIT SECTION — PIN Security Modal
      ============================================================ -->
 <div id="pin-modal-overlay" class="pin-modal-overlay hidden">
@@ -3610,18 +4197,18 @@ canvas.pa-chart {
    All fields are used across the entire system.
    ============================================================ */
 const SCHOOL_CONFIG = {
-  name:             "PARIYA CENTRAL PRIMARY",
-  motto:            "Do not be sad",
+  name:             "PARIYA CENTRAL PRIMARY SCHOOL",
+  motto:            "Unity & Faith, Peace & Progress",
   address:          "Opposite Govt Junior Secondary School",
-  primaryWebsite:   "https://mypariyaaprimary.netlify.app",
-  secondaryWebsite: "https://mypariyaaprimary.netlify.app",
+  primaryWebsite:   "https://mypariyacentralprimary.netlify.app",
+  secondaryWebsite: "https://mypariyacentralprimary.netlify.app",
 
   // ── Contact info shown in the report card header (leave blank to hide) ──
   email:       "",
   phone:       "",
 
   // ── Logo image (use PostImage direct links) ──
-  schoolLogo:  "https://i.postimg.cc/VvMcYqbb/LOGO.png",
+  schoolLogo:  "https://i.postimg.cc/qq1DrzQt/download.png",
 
   // ── Academic info ──
   session:     "2025/2026",
@@ -3629,7 +4216,7 @@ const SCHOOL_CONFIG = {
   closingDate: "",
 
   // ── Primary authority ──
-  headmasterName: "Mal. Hddabi Bayahya",
+  headmasterName: "Mal. Babajo Umar",
   headmasterSig:  "https://i.postimg.cc/mgHMhv5f/20251204-232335.jpg",
 
   // ── Form Masters ──
@@ -3645,7 +4232,8 @@ const SCHOOL_CONFIG = {
    ============================================================ */
 const CREDENTIALS = {
   admin:   { username: "Pariya", password: "Pariya2026" },
-  student: { password: "student123" }
+  student: { password: "student123" },
+  teacher: { password: "Teacher2026" }
 };
 
 /* ============================================================
@@ -3663,37 +4251,54 @@ const CREDENTIALS = {
    Paste the correct published CSV link for each term.
    To publish: Google Sheet → File → Share → Publish to web → CSV
    ============================================================ */
+/* ============================================================
+   CLASS_LINKS — GUIDE / HOW TO EDIT
+   ── STRUCTURE ──
+   Each class ARM (section) now has its OWN entry and its OWN three
+   Google Sheet CSV links (First / Second / Third Term). This is on
+   purpose: when each section has its own sheet, a report card
+   generated for "Primary 1A" only ever pulls Primary 1A's own
+   students, so positions/rankings are automatically calculated
+   within that one arm — never mixed with Primary 1B's students.
+
+   ── HOW TO ADD A NEW SHEET LINK ──
+   1. Publish that class arm's Google Sheet to the web (File →
+      Share → Publish to web → select the correct term's tab → CSV).
+   2. Paste the resulting link into the matching first/second/third
+      slot below. Leave a slot as "" (empty string) until it's ready
+      — the app already treats empty/placeholder links as "not set
+      up yet" everywhere (class grid, student login, etc.).
+
+   ── HOW TO EXPAND A CLASS TO A 3rd / 4th ARM (e.g. Primary 1C, 1D) ──
+   1. Copy one existing arm's block below, e.g. "Primary 1B": {...}.
+   2. Rename the key to "Primary 1C" (or "1D", and so on).
+   3. Paste in that new sheet's own First/Second/Third links (or
+      leave them "" until ready).
+   4. Do the SAME for CLASS_META just below this block — copy the
+      matching "Primary 1B" line, rename it to "Primary 1C".
+   That's it — every other part of the app (class grid, student
+   class dropdown, fees, CA tracker, report cards) reads its class
+   list directly from these two objects, so a new arm shows up
+   everywhere automatically. No other code needs to change.
+   ============================================================ */
 const CLASS_LINKS = {
-  "Primary 1": {
-    first:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT49ltNlKXgCs5-OlwP8vaoObY4O01AyHjHxdkvbROJDX58yEQd2xjxb7AeY8OHJw/pub?gid=1801045914&single=true&output=csv",
-    second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT49ltNlKXgCs5-OlwP8vaoObY4O01AyHjHxdkvbROJDX58yEQd2xjxb7AeY8OHJw/pub?gid=621314920&single=true&output=csv",
-    third:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT49ltNlKXgCs5-OlwP8vaoObY4O01AyHjHxdkvbROJDX58yEQd2xjxb7AeY8OHJw/pub?gid=43356139&single=true&output=csv"
-  },
-  "Primary 2": {
-    first:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR5IZ6Qd7Wtb-_j5fafsYfWkAkbacW8exrMiQqG2ABwMOlBK4WrNR8PnuCNyVvXZQ/pub?gid=418496752&single=true&output=csv",
-    second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR5IZ6Qd7Wtb-_j5fafsYfWkAkbacW8exrMiQqG2ABwMOlBK4WrNR8PnuCNyVvXZQ/pub?gid=621314920&single=true&output=csv",
-    third:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vR5IZ6Qd7Wtb-_j5fafsYfWkAkbacW8exrMiQqG2ABwMOlBK4WrNR8PnuCNyVvXZQ/pub?gid=1919215223&single=true&output=csv"
-  },
-  "Primary 3": {
-    first:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7MfaLhkJMks6l25Ys4n_XohaxuBpH_0VS0O4CYPU1qj7CG27L1pQ2yPDu_QBVZw/pub?gid=1860726&single=true&output=csv",
-    second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7MfaLhkJMks6l25Ys4n_XohaxuBpH_0VS0O4CYPU1qj7CG27L1pQ2yPDu_QBVZw/pub?gid=621314920&single=true&output=csv",
-    third:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7MfaLhkJMks6l25Ys4n_XohaxuBpH_0VS0O4CYPU1qj7CG27L1pQ2yPDu_QBVZw/pub?gid=201109747&single=true&output=csv"
-  },
-  "Primary 4": {
-    first:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXCANqaiReTcJoq3R1DT9V7KYTGxNirO9TRQX3psMLe2Jrwt4QbGrfdMoRqIQTvw/pub?gid=2120754990&single=true&output=csv",
-    second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXCANqaiReTcJoq3R1DT9V7KYTGxNirO9TRQX3psMLe2Jrwt4QbGrfdMoRqIQTvw/pub?gid=621314920&single=true&output=csv",
-    third:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vTXCANqaiReTcJoq3R1DT9V7KYTGxNirO9TRQX3psMLe2Jrwt4QbGrfdMoRqIQTvw/pub?gid=817020167&single=true&output=csv"
-  },
-  "Primary 5": {
-    first:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPyVp5PrHjKQjvqt0RaUNrfkOSWsXlaC4H6Edt1JG12ps6_YunlO-gz9ONLnqUfQ/pub?gid=1773310207&single=true&output=csv",
-    second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPyVp5PrHjKQjvqt0RaUNrfkOSWsXlaC4H6Edt1JG12ps6_YunlO-gz9ONLnqUfQ/pub?gid=621314920&single=true&output=csv",
-    third:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSPyVp5PrHjKQjvqt0RaUNrfkOSWsXlaC4H6Edt1JG12ps6_YunlO-gz9ONLnqUfQ/pub?gid=114045078&single=true&output=csv"
-  },
-  "Primary 6": {
-    first:  "",
-    second: "",
-    third:  ""
-  },
+  "Primary 1A": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8aPVI27-TtvQGnG8AdQRSKNP_wBe9CNQyMlmZiAYg2SoWFqeuJ7elMZP0bnb0PZSY7k9w4ohCiLEK/pub?gid=897985081&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8aPVI27-TtvQGnG8AdQRSKNP_wBe9CNQyMlmZiAYg2SoWFqeuJ7elMZP0bnb0PZSY7k9w4ohCiLEK/pub?gid=1974908420&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR8aPVI27-TtvQGnG8AdQRSKNP_wBe9CNQyMlmZiAYg2SoWFqeuJ7elMZP0bnb0PZSY7k9w4ohCiLEK/pub?gid=0&single=true&output=csv" },
+  "Primary 1B": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZnxHX-hg7eJe6DjFz8Ye8fPtXPKyZOX0t7qPoxyUjytm0AU3cG58OWEArNhONOx1igpqihcp1tp32/pub?gid=969113858&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZnxHX-hg7eJe6DjFz8Ye8fPtXPKyZOX0t7qPoxyUjytm0AU3cG58OWEArNhONOx1igpqihcp1tp32/pub?gid=1898343180&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRZnxHX-hg7eJe6DjFz8Ye8fPtXPKyZOX0t7qPoxyUjytm0AU3cG58OWEArNhONOx1igpqihcp1tp32/pub?gid=1394773221&single=true&output=csv" },
+
+  "Primary 2A": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeGVSQjGJ_WTlSeYISh3aEHeI2vFlGGFD7LWJuRBbMkqhncZgjF6ghVq4Za2f4QVzaPzrYz1XDLX7t/pub?gid=1611192161&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeGVSQjGJ_WTlSeYISh3aEHeI2vFlGGFD7LWJuRBbMkqhncZgjF6ghVq4Za2f4QVzaPzrYz1XDLX7t/pub?gid=88862810&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSeGVSQjGJ_WTlSeYISh3aEHeI2vFlGGFD7LWJuRBbMkqhncZgjF6ghVq4Za2f4QVzaPzrYz1XDLX7t/pub?gid=0&single=true&output=csv" },
+  "Primary 2B": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBRNQYBfJKAJKt2ClEfR6MM147fgHnXNVO5RpPAbbU9s1PbUfd5TJUMWHlI2K6Q4GMffzzc5A-qAJr/pub?gid=1749955316&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBRNQYBfJKAJKt2ClEfR6MM147fgHnXNVO5RpPAbbU9s1PbUfd5TJUMWHlI2K6Q4GMffzzc5A-qAJr/pub?gid=1832256452&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBRNQYBfJKAJKt2ClEfR6MM147fgHnXNVO5RpPAbbU9s1PbUfd5TJUMWHlI2K6Q4GMffzzc5A-qAJr/pub?gid=0&single=true&output=csv" },
+
+  "Primary 3A": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRpKjIembN66HPriTAW9io8gCOwnbkHVUzdhzdDbdhbD5NXTHiGHxnFsFZHYSIwtnHqljKCkCcdRq4e/pub?gid=488449738&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRpKjIembN66HPriTAW9io8gCOwnbkHVUzdhzdDbdhbD5NXTHiGHxnFsFZHYSIwtnHqljKCkCcdRq4e/pub?gid=992814148&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRpKjIembN66HPriTAW9io8gCOwnbkHVUzdhzdDbdhbD5NXTHiGHxnFsFZHYSIwtnHqljKCkCcdRq4e/pub?gid=0&single=true&output=csv" },
+  "Primary 3B": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQBVceiBCJom_CyoSgdNPONIP8E5Mk_XiNkihSACtLTv4wqbZh5kCIasLOJeQBc7ChXo55I_3cxB0D0/pub?gid=1086135211&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQBVceiBCJom_CyoSgdNPONIP8E5Mk_XiNkihSACtLTv4wqbZh5kCIasLOJeQBc7ChXo55I_3cxB0D0/pub?gid=2107402953&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQBVceiBCJom_CyoSgdNPONIP8E5Mk_XiNkihSACtLTv4wqbZh5kCIasLOJeQBc7ChXo55I_3cxB0D0/pub?gid=257347642&single=true&output=csv" },
+
+  "Primary 4A": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBep6FiqArlCJHRLYW1GVBEBRFI4halhNATQW8xjcQ9kQBqvJxcCJu-shQ7aGULBKXUMeXieZksSOt/pub?gid=1753874343&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBep6FiqArlCJHRLYW1GVBEBRFI4halhNATQW8xjcQ9kQBqvJxcCJu-shQ7aGULBKXUMeXieZksSOt/pub?gid=1683497224&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTBep6FiqArlCJHRLYW1GVBEBRFI4halhNATQW8xjcQ9kQBqvJxcCJu-shQ7aGULBKXUMeXieZksSOt/pub?gid=0&single=true&output=csv" },
+  "Primary 4B": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwXaUOwmNnTZvPeUSTAQdSIqejwbqS5nzqqafBWkfTN6U168L9pdeKdZTYcNDquIHhgktLAGUSKWnI/pub?gid=426326089&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwXaUOwmNnTZvPeUSTAQdSIqejwbqS5nzqqafBWkfTN6U168L9pdeKdZTYcNDquIHhgktLAGUSKWnI/pub?gid=1103224124&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwXaUOwmNnTZvPeUSTAQdSIqejwbqS5nzqqafBWkfTN6U168L9pdeKdZTYcNDquIHhgktLAGUSKWnI/pub?gid=0&single=true&output=csv" },
+
+  "Primary 5A": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS5_XxUPkInHp38b0PKlFbce32nNWBcCLe9OpWIXlc7B596WrNxbr6-0xkvESvIZXg5Z1zBRfmz-yWC/pub?gid=430811317&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS5_XxUPkInHp38b0PKlFbce32nNWBcCLe9OpWIXlc7B596WrNxbr6-0xkvESvIZXg5Z1zBRfmz-yWC/pub?gid=1930627604&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vS5_XxUPkInHp38b0PKlFbce32nNWBcCLe9OpWIXlc7B596WrNxbr6-0xkvESvIZXg5Z1zBRfmz-yWC/pub?gid=0&single=true&output=csv" },
+  "Primary 5B": { first: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRNoSKvdtktchThzia3i4WmU-25JeUyJ1aQ5388pFf0QgTLGeyZ0XiUd9J3oVo8E_wjmtjuBaEo7nv9/pub?gid=1002939567&single=true&output=csv", second: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRNoSKvdtktchThzia3i4WmU-25JeUyJ1aQ5388pFf0QgTLGeyZ0XiUd9J3oVo8E_wjmtjuBaEo7nv9/pub?gid=1740938390&single=true&output=csv", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRNoSKvdtktchThzia3i4WmU-25JeUyJ1aQ5388pFf0QgTLGeyZ0XiUd9J3oVo8E_wjmtjuBaEo7nv9/pub?gid=1979559050&single=true&output=csv" },
+
+  "Primary 6A": { first: "", second: "", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_MTOXs0gNNiwJYe4sLJe7jrJH92NGt-NSJh-B2PT81Xh6xdrubbJrLhaJZKBli_zFaalPnmZTmhka/pub?gid=0&single=true&output=csv" },
+  "Primary 6B": { first: "", second: "", third: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQujOeStPoe78kBunsnNqEIGTnAv_4ncMSGE_CQWVyvMOxRmMCNWDERtcKXr4rnD8K0WtC1SI2w8gN2/pub?gid=835036433&single=true&output=csv" },
 };
 
 /* Display metadata for class grid cards
@@ -3701,14 +4306,21 @@ const CLASS_LINKS = {
    icon: any emoji
    category: "primary"
    badge: same as category (controls badge color)
+   Keep this list in sync with CLASS_LINKS above — one line per key.
 */
 const CLASS_META = {
-  "Primary 1": { icon:"📚", category:"primary", badge:"primary" },
-  "Primary 2": { icon:"📚", category:"primary", badge:"primary" },
-  "Primary 3": { icon:"📚", category:"primary", badge:"primary" },
-  "Primary 4": { icon:"📚", category:"primary", badge:"primary" },
-  "Primary 5": { icon:"📚", category:"primary", badge:"primary" },
-  "Primary 6": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 1A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 1B": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 2A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 2B": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 3A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 3B": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 4A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 4B": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 5A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 5B": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 6A": { icon:"📚", category:"primary", badge:"primary" },
+  "Primary 6B": { icon:"📚", category:"primary", badge:"primary" },
 };
 
 /* START CUSTOM EDIT SECTION — School Websites Config
@@ -3724,7 +4336,7 @@ const WEBSITES_CSV_URL = ""; // Optional: paste CSV link here to load from sheet
 const SCHOOL_WEBSITES = [
   // Add website entries here if not using a CSV:
   // { function: "School Portal", url: "https://example.com", username: "admin", password: "pass123" },
-  { function: "Primary Student Portal", url: "https://mypariyaaprimary.netlify.app", username: "admin", password: "admin2026" },
+  { function: "Primary Student Portal", url: "https://mypariyacentralprimary.netlify.app", username: "admin", password: "admin2026" },
 ];
 /* END CUSTOM EDIT SECTION — School Websites Config */
 
@@ -4031,9 +4643,9 @@ function studentLoadTerm(term) {
       // ── STEP 5: Stamp the correct Term onto every student in the class ──
       const classStudentsWithTerm = classStudents.map(s => ({ ...s, Term: term }));
 
-      // ── Annual Summary fix: fetch 1st & 2nd term averages for Third Term ──
-      if (term === 'Third Term') {
-        await enrichWithTermAverages(classStudentsWithTerm, studentLoginData.className);
+      // ── Term/Annual Summary fix: fetch earlier term averages ──
+      if (term === 'Second Term' || term === 'Third Term') {
+        await enrichWithTermAverages(classStudentsWithTerm, studentLoginData.className, term);
       }
 
       // ── STEP 6: Render ALL class students (needed for correct ranking) ──
@@ -4047,8 +4659,7 @@ function studentLoadTerm(term) {
       // the first info-table cell (same element used by downloadSingleCard).
       const admissionNo = studentLoginData.admissionNo.toLowerCase();
       area.querySelectorAll('.card').forEach(card => {
-        const rows  = card.querySelectorAll('.rc-infobox .rc-info-row');
-        const admEl = rows[1] ? rows[1].querySelectorAll('.rc-value')[3] : null; // Admission No is the 4th field on row 2
+        const admEl = card.querySelector('.rc-infobox .rc-adm-value');
         const cardAdm = admEl ? admEl.textContent.trim().toLowerCase() : '';
         if (cardAdm !== admissionNo) {
           // Hide this card — it belongs to a classmate, not the logged-in student.
@@ -4216,24 +4827,33 @@ function initAdminDashboard() {
 
   // Load websites tab
   renderWebsites();
+
+  // Load Master List grid (cheap — just class names, no fetch until a button is clicked)
+  renderMasterListGrid();
 }
 
 /* Count students from all classes with valid CSV links */
 async function countAllStudents() {
   let total = 0;
-  // Count from first-term CSV of each class (to avoid triple-counting)
+  // Count students once per class — use whichever term (First/Second/Third)
+  // actually has data for that class, instead of requiring First Term
+  // specifically. This avoids under-counting classes that haven't had
+  // their First Term sheet filled in yet but do have Second/Third Term data.
   const promises = Object.entries(CLASS_LINKS)
     .filter(([name]) => classHasAnyUrl(name))
     .map(async ([name]) => {
-      try {
-        const url = getTermUrl(name, 'First Term');
-        if (!url) return 0;
-        const csv = await fetchCSV(url);
-        const records = parseCSV(csv);
-        return records.length;
-      } catch {
-        return 0;
+      for (const term of ['First Term', 'Second Term', 'Third Term']) {
+        try {
+          const url = getTermUrl(name, term);
+          if (!url) continue;
+          const csv = await fetchCSV(url);
+          const records = parseCSV(csv);
+          if (records.length) return records.length;
+        } catch {
+          /* try the next term */
+        }
       }
+      return 0;
     });
   const counts = await Promise.all(promises);
   counts.forEach(c => total += c);
@@ -4407,10 +5027,10 @@ function generateFromDetail() {
       // Stamp the selected term onto each record (ensures correct term label on cards)
       students = freshStudents.map(s => ({ ...s, Term: currentTerm }));
 
-      // ── Annual Summary fix: fetch 1st & 2nd term averages for Third Term ──
-      if (currentTerm === 'Third Term') {
-        showToast('⏳ Loading annual averages from all terms…');
-        await enrichWithTermAverages(students, currentClass);
+      // ── Term/Annual Summary fix: fetch earlier term averages ──
+      if (currentTerm === 'Second Term' || currentTerm === 'Third Term') {
+        showToast('⏳ Loading earlier term averages…');
+        await enrichWithTermAverages(students, currentClass, currentTerm);
       }
 
       // Now switch to admin dashboard and show reports
@@ -4423,7 +5043,11 @@ function generateFromDetail() {
 
       const area = $('reportArea');
       area.innerHTML = '';
-      renderCards(area, students);
+      // Use the manually-typed Form Master name if the admin filled it in,
+      // otherwise renderCards() falls back to SCHOOL_CONFIG.primaryFormMasterName.
+      const fmInput = $('detail-formmaster');
+      const formMasterOverride = fmInput ? fmInput.value.trim() : '';
+      renderCards(area, students, formMasterOverride);
       $('reportWrapper').scrollIntoView({ behavior: 'smooth' });
       showToast(`✅ ${students.length} cards generated for ${currentClass} (${currentTerm})`);
     })
@@ -4471,28 +5095,39 @@ function parseCSV(csv) {
 }
 
 /* ============================================================
-   ENRICH WITH TERM AVERAGES  (Third Term Annual Summary fix)
-   Purpose: Dynamically fetch First & Second Term CSVs and stamp
+   ENRICH WITH TERM AVERAGES  (Term/Annual Summary fix)
+   Purpose: Dynamically fetch earlier Term CSVs and stamp
             First_Term_Avg / Second_Term_Avg onto each student
-            record so the Annual Summary table populates correctly.
+            record so the Term/Annual Summary table populates
+            correctly on Second Term (needs 1st) and Third Term
+            (needs 1st + 2nd).
    ── WHY THIS IS NEEDED ──
-   The Annual Summary reads stu['First_Term_Avg'] and
-   stu['Second_Term_Avg'] from the Third Term CSV row.
+   The Term/Annual Summary reads stu['First_Term_Avg'] and
+   stu['Second_Term_Avg'] from the current term's CSV row.
    When those columns are blank/missing the table shows "—" for
-   1st and 2nd averages, making the Annual Average wrong.
+   1st and/or 2nd averages.
    This function fixes that by loading the other term CSVs
    and matching students by Admission No → Name → order.
    ── USAGE ──
-   Call BEFORE renderCards() when term === 'Third Term'.
-   The students array is mutated in-place; renderCards stays unchanged.
+   Call BEFORE renderCards() when term === 'Second Term' or
+   'Third Term'. Pass the currentTerm so it only fetches the
+   terms that actually precede it (First Term has nothing to
+   enrich from). The students array is mutated in-place;
+   renderCards stays unchanged.
    ============================================================ */
-async function enrichWithTermAverages(students, className) {
+async function enrichWithTermAverages(students, className, currentTerm) {
   // Only enrich when we have a valid className linked
   if (!className) return;
+  // First Term has no earlier terms to pull from
+  if (currentTerm === 'First Term') return;
 
   // Helper: extract a student's average from a parsed CSV row.
   // Looks for explicit "Average" / "Avg" columns, or computes from subjects.
-  function extractAvg(row) {
+  // `allRows` (optional) — every student row for that term/class — is
+  // used to figure out which subjects have AT LEAST ONE student with a
+  // non-zero score, so a subject that's blank for the WHOLE class isn't
+  // counted in the divisor (same rule used in renderCards).
+  function extractAvg(row, allRows) {
     // 1. Explicit column names
     const explicit = row['Average'] || row['Avg'] || row['Term Average'] ||
                      row['Term_Average'] || row['Total Average'] || '';
@@ -4507,13 +5142,20 @@ async function enrichWithTermAverages(students, className) {
         .map(h => h.split('_')[0])
     )];
     if (!subjects.length) return null;
+
+    const rowsForActiveCheck = (allRows && allRows.length) ? allRows : [row];
+    const subjectTotal = (r, sub) =>
+      (parseFloat(r[`${sub}_CA1`])   || 0) +
+      (parseFloat(r[`${sub}_CA2`])   || 0) +
+      (parseFloat(r[`${sub}_CA3`])   || 0) +
+      (parseFloat(r[`${sub}_Exams`]) || 0);
+    const activeSubjects = subjects.filter(sub =>
+      rowsForActiveCheck.some(r => subjectTotal(r, sub) > 0)
+    );
+
     let totalMarks = 0, subjectCount = 0;
-    subjects.forEach(sub => {
-      const s1   = parseFloat(row[`${sub}_CA1`])   || 0;
-      const s2   = parseFloat(row[`${sub}_CA2`])   || 0;
-      const s3   = parseFloat(row[`${sub}_CA3`])   || 0;
-      const exam = parseFloat(row[`${sub}_Exams`]) || 0;
-      totalMarks += s1 + s2 + s3 + exam;
+    activeSubjects.forEach(sub => {
+      totalMarks += subjectTotal(row, sub);
       subjectCount++;
     });
     return subjectCount ? +(totalMarks / subjectCount).toFixed(2) : null;
@@ -4538,32 +5180,43 @@ async function enrichWithTermAverages(students, className) {
     }
   }
 
-  // Fetch both earlier terms in parallel
-  const [firstMap, secondMap] = await Promise.all([
-    fetchTermMap('First Term'),
-    fetchTermMap('Second Term')
-  ]);
+  // Second Term only needs First Term; Third Term needs both.
+  const needsFirst  = currentTerm === 'Second Term' || currentTerm === 'Third Term';
+  const needsSecond = currentTerm === 'Third Term';
 
-  // Stamp averages onto each Third Term student record
+  const [firstMap, secondMap] = await Promise.all([
+    needsFirst  ? fetchTermMap('First Term')  : Promise.resolve({}),
+    needsSecond ? fetchTermMap('Second Term') : Promise.resolve({})
+  ]);
+  // Full row sets (every student in the class for that term) — needed so
+  // extractAvg can tell which subjects are blank across the WHOLE class.
+  const firstMapRows  = Object.values(firstMap);
+  const secondMapRows = Object.values(secondMap);
+
+  // Stamp averages onto each student record
   students.forEach(stu => {
     const adm = (stu['Admission No'] || '').trim().toLowerCase();
 
     // ── First Term average ──
-    // Only overwrite if the column is blank/zero in the Third Term sheet
-    const existingAvg1 = parseFloat(stu['First_Term_Avg'] || stu['1st_Term_Avg'] || 0);
-    if ((!existingAvg1 || isNaN(existingAvg1)) && firstMap[adm]) {
-      const computed = extractAvg(firstMap[adm]);
-      if (computed !== null) {
-        stu['First_Term_Avg'] = computed;
+    // Only overwrite if the column is blank/zero in the current sheet
+    if (needsFirst) {
+      const existingAvg1 = parseFloat(stu['First_Term_Avg'] || stu['1st_Term_Avg'] || 0);
+      if ((!existingAvg1 || isNaN(existingAvg1)) && firstMap[adm]) {
+        const computed = extractAvg(firstMap[adm], firstMapRows);
+        if (computed !== null) {
+          stu['First_Term_Avg'] = computed;
+        }
       }
     }
 
     // ── Second Term average ──
-    const existingAvg2 = parseFloat(stu['Second_Term_Avg'] || stu['2nd_Term_Avg'] || 0);
-    if ((!existingAvg2 || isNaN(existingAvg2)) && secondMap[adm]) {
-      const computed = extractAvg(secondMap[adm]);
-      if (computed !== null) {
-        stu['Second_Term_Avg'] = computed;
+    if (needsSecond) {
+      const existingAvg2 = parseFloat(stu['Second_Term_Avg'] || stu['2nd_Term_Avg'] || 0);
+      if ((!existingAvg2 || isNaN(existingAvg2)) && secondMap[adm]) {
+        const computed = extractAvg(secondMap[adm], secondMapRows);
+        if (computed !== null) {
+          stu['Second_Term_Avg'] = computed;
+        }
       }
     }
   });
@@ -4748,14 +5401,6 @@ function calculateAnnualPositions(students) {
    4. Build HTML card for each student
    5. Generate QR codes
    ============================================================ */
-/* Domain / character-trait ratings shown on the report card.
-   Left blank for the class teacher to fill in by hand or print — no
-   CSV column is read for these (per school request). */
-const REPORT_DOMAINS = [
-  'Punctuality', 'Attendance', 'Self-Control', 'Neatness', 'Responsibility',
-  'Obedience', 'Attentiveness', 'Legibility', 'Accuracy', 'Sports & Games'
-];
-
 /* Simple grey silhouette used when a student has no photo on file */
 const RC_DEFAULT_PHOTO_SVG = `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
   <rect width="64" height="64" fill="#EDE0CC"/>
@@ -4763,21 +5408,99 @@ const RC_DEFAULT_PHOTO_SVG = `<svg viewBox="0 0 64 64" width="100%" height="100%
   <path d="M10 58c0-14 10-22 22-22s22 8 22 22" fill="#A98A6D"/>
 </svg>`;
 
-function renderCards(container, rawStudents) {
+/* Lenient date parser: handles ISO ("2026-09-12"), "DD/MM/YYYY", and
+   free-text school dates like "12 Sept. 2026" or "12th September 2026". */
+function parseFlexibleDate(raw) {
+  if (!raw) return null;
+  let s = String(raw).trim();
+  if (!s) return null;
+  // Strip ordinal suffixes (1st, 2nd, 3rd, 12th ...) and trailing periods
+  // after abbreviated month names (Sept. → Sept).
+  s = s.replace(/(\d+)(st|nd|rd|th)\b/gi, '$1').replace(/([A-Za-z]{3,})\./g, '$1');
+  // DD/MM/YYYY or DD-MM-YYYY
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (dmy) {
+    const d = new Date(+dmy[3], +dmy[2] - 1, +dmy[1]);
+    if (!isNaN(d)) return d;
+  }
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+/* Computes how many days a student will be on holiday between the
+   term's closing date and the next term's resumption date. Returns a
+   human-readable string, or a blank placeholder if either date is
+   missing/unparseable. */
+function calcHolidayDuration(closingRaw, resumptionRaw) {
+  const close  = parseFlexibleDate(closingRaw);
+  const resume = parseFlexibleDate(resumptionRaw);
+  if (!close || !resume) return '&nbsp;&nbsp;&nbsp;&nbsp;';
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const days = Math.round((resume - close) / msPerDay);
+  if (days <= 0) return '&nbsp;&nbsp;&nbsp;&nbsp;';
+  return `${days} Day${days === 1 ? '' : 's'}`;
+}
+
+function renderCards(container, rawStudents, formMasterOverride) {
   container.innerHTML = '';
 
   // Detect subjects from column headers (e.g. "Mathematics_CA1" → "Mathematics")
   const allHeaders = Object.keys(rawStudents[0]);
-  const subjects   = [...new Set(
-    allHeaders
-      .filter(h => h.includes('_CA') || h.includes('_Exams'))
-      .map(h => h.split('_')[0])
-  )];
+
+  // FIX: a subject was showing up twice on the printed report whenever its
+  // CA1/CA2/CA3/Exams columns weren't spelled identically (e.g. "Mathematics_CA1"
+  // vs "mathematics_CA2", or an extra space) — each spelling created its own
+  // Set entry. We now group headers by a normalized (trimmed, single-spaced,
+  // lower-cased) subject name, and keep a lookup back to the ACTUAL header
+  // text so score values are still read correctly for every column.
+  const normalizeHeader = h => h.replace(/\s+/g, ' ').trim().toLowerCase();
+  const headerLookup = {};
+  allHeaders.forEach(h => { headerLookup[normalizeHeader(h)] = h; });
+
+  const seenSubjects = new Map(); // normalized subject name -> display name
+  allHeaders.forEach(h => {
+    if (h.includes('_CA') || h.includes('_Exams')) {
+      const rawName = h.split('_')[0];
+      const key = normalizeHeader(rawName);
+      if (!seenSubjects.has(key)) seenSubjects.set(key, rawName.trim());
+    }
+  });
+  const subjects = [...seenSubjects.values()];
+
+  // Look up a subject's score column regardless of minor case/spacing
+  // differences between its CA1/CA2/CA3/Exams header variants.
+  const getSubjVal = (stu, sub, suffix) => {
+    const actualHeader = headerLookup[normalizeHeader(`${sub}_${suffix}`)];
+    return actualHeader ? (stu[actualHeader] || 0) : 0;
+  };
 
   if (!subjects.length) {
     showToast('❌ No subject columns found (e.g. Math_CA1, Math_Exams)', 'error');
     return;
   }
+
+  // ── FIX: Average should not be diluted by subjects nobody in the
+  // class actually has scores for (e.g. a subject column that exists
+  // but every student's CA1/CA2/CA3/Exams are blank/zero — such as a
+  // subject not offered this term, or not yet marked by any teacher).
+  // We scan ALL students first to find which subjects have AT LEAST
+  // ONE student with a non-zero CA or Exam score ("active subjects").
+  // Every student's average is then divided by the number of active
+  // subjects (a class-wide, consistent divisor) instead of the raw
+  // total subject-column count. Subjects with zero scores across the
+  // WHOLE class are excluded from the divisor for everyone, but still
+  // display as a row (with 0/ABSENT) on the report card. ──
+  const activeSubjectsSet = new Set(
+    subjects.filter(sub => rawStudents.some(s => {
+      const cat = s['Class Category'] || 'Primary';
+      const m   = getScoringMode(cat);
+      const s1  = getSubjVal(s, sub, 'CA1');
+      const s2  = getSubjVal(s, sub, 'CA2');
+      const s3  = m.isJssSs ? getSubjVal(s, sub, 'CA3') : 0;
+      const ex  = getSubjVal(s, sub, 'Exams');
+      return (s1 + s2 + s3 + ex) > 0;
+    }))
+  );
 
   /* 1. Process each student's scores ────────────────────────── */
   const groups = {};
@@ -4788,13 +5511,14 @@ function renderCards(container, rawStudents) {
     const processedSubjects = [];
 
     subjects.forEach(sub => {
-      const s1   = stu[`${sub}_CA1`]   || 0;
-      const s2   = stu[`${sub}_CA2`]   || 0;
-      const s3   = mode.isJssSs ? (stu[`${sub}_CA3`] || 0) : 0;
-      const exam = stu[`${sub}_Exams`] || 0;
+      const s1   = getSubjVal(stu, sub, 'CA1');
+      const s2   = getSubjVal(stu, sub, 'CA2');
+      const s3   = mode.isJssSs ? getSubjVal(stu, sub, 'CA3') : 0;
+      const exam = getSubjVal(stu, sub, 'Exams');
       const total = s1 + s2 + s3 + exam;
       const grade = calculateGrade(total);
-      totalMarks += total; subjectCount++;
+      const isActive = activeSubjectsSet.has(sub);
+      if (isActive) { totalMarks += total; subjectCount++; }
       const isAbsent = s1===0 && s2===0 && s3===0 && exam===0;
       processedSubjects.push({
         no: processedSubjects.length + 1,
@@ -4896,7 +5620,7 @@ function renderCards(container, rawStudents) {
       const authorityName    = SCHOOL_CONFIG.headmasterName;
       const authoritySig     = SCHOOL_CONFIG.headmasterSig;
       const authorityTitle   = 'Headmaster';
-      const formMasterName   = SCHOOL_CONFIG.primaryFormMasterName;
+      const formMasterName   = (formMasterOverride && formMasterOverride.trim()) ? formMasterOverride.trim() : SCHOOL_CONFIG.primaryFormMasterName;
       const formMasterSig    = SCHOOL_CONFIG.primaryFormMasterSig;
       const website          = SCHOOL_CONFIG.primaryWebsite;
 
@@ -4914,6 +5638,7 @@ function renderCards(container, rawStudents) {
       /* ─── Subject rows (Progress column REMOVED; Subject Position ADDED) ─── */
       const subjRows = stu.subjects.map(s => `
         <tr>
+          <td>${s.no}</td>
           <td style="text-align:left">${escapeHtml(s.subj)}</td>
           <td>${displayScore(s.s1)}</td>
           <td>${displayScore(s.s2)}</td>
@@ -4926,73 +5651,86 @@ function renderCards(container, rawStudents) {
         </tr>`).join('');
 
       /* ─── START CUSTOM EDIT SECTION — Grading box vs Annual Summary ─── */
-      /* For First and Second Term: show normal grading box
-         For Third Term: show Annual Summary instead */
-      const termLower = (stu.term || '').toLowerCase();
-      const isThirdTerm = termLower.includes('third') || termLower === '3';
+      /* Term Summary box shows on EVERY term now:
+           • First Term  → shows only the 1st term average; 2nd/3rd Avg,
+                            Annual Avg, Grade and Position are blank ("—").
+           • Second Term → shows 1st + 2nd term averages; 3rd Avg,
+                            Annual Avg, Grade and Position are blank ("—").
+           • Third Term  → shows 1st + 2nd + 3rd term averages. Annual
+                            Avg/Grade/Position ONLY appear if BOTH the
+                            1st and 2nd term averages were actually found
+                            on the sheet — otherwise they stay blank ("—")
+                            even though it's the final term.
+         The Annual Remark (vs. the normal per-term remark) only shows
+         once all three terms are genuinely present. */
+      const termLower  = (stu.term || '').toLowerCase();
+      const isFirstTerm  = termLower.includes('first')  || termLower === '1';
+      const isSecondTerm = termLower.includes('second') || termLower === '2';
+      const isThirdTerm  = termLower.includes('third')  || termLower === '3';
 
-      /* Annual Summary box (Third Term only)
-         ── HOW IT WORKS ──
-         The system reads "First_Term_Avg", "Second_Term_Avg", "Third_Term_Avg" columns
-         from the student's CSV row. These should be numeric averages for each term.
-         If a column is missing or blank, it is treated as 0 but still divides by 3,
-         so the annual average is always (1st + 2nd + 3rd) / 3.
-         Add these columns to your Third Term Google Sheet to enable real annual averages. */
-      const avg3 = parseFloat(stu.avg); // current (Third) term average
-      // Read 1st and 2nd term averages from sheet columns if present, else use 0
-      const raw1 = parseFloat(stu['First_Term_Avg']  || stu['1st_Term_Avg']  || 0);
-      const raw2 = parseFloat(stu['Second_Term_Avg'] || stu['2nd_Term_Avg']  || 0);
-      const avg1 = isNaN(raw1) ? 0 : +raw1.toFixed(2);
-      const avg2 = isNaN(raw2) ? 0 : +raw2.toFixed(2);
+      // Display helper: show "—" for a missing/blank term average
+      const fmtAvg = v => (!v ? '—' : v + '%');
 
-      // Annual average = always divide by 3 (even if some terms are blank/zero)
-      const annualAvg   = +((avg1 + avg2 + avg3) / 3).toFixed(2);
-      const annualGrade = calculateGrade(annualAvg);
+      const currentAvg = parseFloat(stu.avg) || 0;
+      let avg1 = 0, avg2 = 0, avg3 = 0;
 
+      if (isFirstTerm) {
+        avg1 = currentAvg;
+      } else if (isSecondTerm) {
+        const raw1 = parseFloat(stu['First_Term_Avg'] || stu['1st_Term_Avg'] || 0);
+        avg1 = isNaN(raw1) ? 0 : +raw1.toFixed(2);
+        avg2 = currentAvg;
+      } else {
+        // Third Term (also the fallback for any unrecognised term label)
+        const raw1 = parseFloat(stu['First_Term_Avg']  || stu['1st_Term_Avg']  || 0);
+        const raw2 = parseFloat(stu['Second_Term_Avg'] || stu['2nd_Term_Avg']  || 0);
+        avg1 = isNaN(raw1) ? 0 : +raw1.toFixed(2);
+        avg2 = isNaN(raw2) ? 0 : +raw2.toFixed(2);
+        avg3 = currentAvg;
+      }
+
+      // Annual Avg/Grade/Position only compute — and only display — once
+      // ALL three term averages are genuinely present (1st & 2nd found on
+      // the sheet, and we're on the Third Term so the 3rd is the live one).
+      const haveAllThreeTerms = isThirdTerm && !!avg1 && !!avg2;
+      const annualAvg   = haveAllThreeTerms ? +((avg1 + avg2 + avg3) / 3).toFixed(2) : null;
+      const annualGrade = haveAllThreeTerms ? calculateGrade(annualAvg) : null;
       // Annual position: use the real annual ranking calculated by calculateAnnualPositions().
-      // This is based on (1st + 2nd + 3rd term averages) / 3, NOT just the Third Term alone.
-      // Falls back to _pos if _annualPos is somehow undefined (should never happen in normal use).
-      const annualPos = stu._annualPos !== undefined ? stu._annualPos : stu._pos;
+      const annualPos   = haveAllThreeTerms ? (stu._annualPos !== undefined ? stu._annualPos : stu._pos) : null;
 
-      // Display helper: show "—" for a missing term average (zero means not provided)
-      const fmtAvg = v => (v === 0 ? '—' : v + '%');
+      // Cell values: the CURRENT term's own average is always shown as-is
+      // (never blanked, since it's live data); earlier terms use fmtAvg so
+      // a genuinely missing sheet column reads as "—".
+      const cell1st = isFirstTerm  ? `${avg1}%` : fmtAvg(avg1);
+      const cell2nd = isSecondTerm ? `${avg2}%` : (isThirdTerm ? fmtAvg(avg2) : '—');
+      const cell3rd = isThirdTerm  ? `${avg3}%` : '—';
+
+      const summaryTitle = isThirdTerm ? '★ Annual Summary ★' : '★ Term Summary ★';
 
       const annualSummaryHtml = `
         <div class="annual-summary-box">
-          <div class="ann-title">★ Annual Summary ★</div>
+          <div class="ann-title">${summaryTitle}</div>
           <table>
             <thead>
               <tr><th>1st Avg</th><th>2nd Avg</th><th>3rd Avg</th><th>Ann. Avg</th><th>Grade</th><th>Pos</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>${fmtAvg(avg1)}</td>
-                <td>${fmtAvg(avg2)}</td>
-                <td>${avg3}%</td>
-                <td><strong>${annualAvg}%</strong></td>
-                <td><strong>${annualGrade}</strong></td>
-                <td>${annualPos}/${totalInClass}</td>
+                <td>${cell1st}</td>
+                <td>${cell2nd}</td>
+                <td>${cell3rd}</td>
+                <td><strong>${haveAllThreeTerms ? annualAvg + '%' : '—'}</strong></td>
+                <td><strong>${haveAllThreeTerms ? annualGrade : '—'}</strong></td>
+                <td>${haveAllThreeTerms ? annualPos + '/' + totalInClass : '—'}</td>
               </tr>
             </tbody>
           </table>
         </div>`;
 
-      /* Remark: annual remark on third term, normal remark otherwise */
-      const remarkText = isThirdTerm
+      /* Remark: annual remark only once all 3 terms are found, normal remark otherwise */
+      const remarkText = haveAllThreeTerms
         ? getAnnualRemark(annualGrade)
         : stu.teacherRemark;
-
-      /* Head Teacher's endorsement line — short, distinct from the
-         Class Teacher's detailed remark above it */
-      const headTeacherGrade = isThirdTerm ? annualGrade : stu.grade;
-      const headTeacherRemark = {
-        A: 'Excellent result. Approved — keep up the great work.',
-        B: 'Very good result. Approved.',
-        C: 'Good result. Approved, with room to improve.',
-        D: 'Fair result. Approved — needs closer attention.',
-        E: 'Weak result. Approved — requires extra support.',
-        F: 'Poor result. Approved — urgent intervention required.'
-      }[headTeacherGrade] || 'Approved.';
 
       /* ─── END CUSTOM EDIT SECTION — Grading box vs Annual Summary ─── */
 
@@ -5000,7 +5738,7 @@ function renderCards(container, rawStudents) {
       const contactParts = [];
       if (SCHOOL_CONFIG.email) contactParts.push(`<span>✉ ${escapeHtml(SCHOOL_CONFIG.email)}</span>`);
       if (SCHOOL_CONFIG.phone) contactParts.push(`<span>☎ ${escapeHtml(SCHOOL_CONFIG.phone)}</span>`);
-      if (website) contactParts.push(`<span>🌐 <a href="${website}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(website)}</a></span>`);
+      if (website) contactParts.push(`<span>Website: <a href="${website}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(website)}</a></span>`);
       const contactHtml = contactParts.length ? `<div class="rc-contact">${contactParts.join('')}</div>` : '';
 
       /* ─── Student photo (falls back to a placeholder silhouette) ─── */
@@ -5012,39 +5750,10 @@ function renderCards(container, rawStudents) {
       const dob          = escapeHtml(stu['Date of Birth'] || stu['DOB'] || '');
       const closingDate  = escapeHtml(stu['Closing Date']  || SCHOOL_CONFIG.closingDate || '');
       const categoryLabel = escapeHtml((stu.category || 'Primary').toUpperCase());
-      const percentage    = Math.round(stu.avg);
-
-      /* ─── Keys to Grading (mirrors calculateGrade() thresholds) ─── */
-      const keysGradingHtml = `
-        <table>
-          <thead><tr><th>Grade</th><th>Score</th><th>Remark</th></tr></thead>
-          <tbody>
-            <tr><td>A</td><td>70-100</td><td>Excellent</td></tr>
-            <tr><td>B</td><td>60-69</td><td>Very Good</td></tr>
-            <tr><td>C</td><td>50-59</td><td>Good</td></tr>
-            <tr><td>D</td><td>45-49</td><td>Fair</td></tr>
-            <tr><td>E</td><td>40-44</td><td>Pass</td></tr>
-            <tr><td>F</td><td>0-39</td><td>Fail</td></tr>
-          </tbody>
-        </table>`;
-
-      /* ─── Keys to Rating (for the Domains box, 1–5 scale) ─── */
-      const keysRatingHtml = `
-        <table>
-          <thead><tr><th>Rating</th><th>Meaning</th></tr></thead>
-          <tbody>
-            <tr><td>5</td><td>Excellent</td></tr>
-            <tr><td>4</td><td>Very Good</td></tr>
-            <tr><td>3</td><td>Good</td></tr>
-            <tr><td>2</td><td>Fair</td></tr>
-            <tr><td>1</td><td>Very Poor</td></tr>
-          </tbody>
-        </table>`;
-
-      /* ─── Domains rating table (left blank for manual/print fill-in) ─── */
-      const domainsRowsHtml = REPORT_DOMAINS.map(d =>
-        `<tr><td>${escapeHtml(d)}</td><td class="rc-dom-rating">&nbsp;</td></tr>`
-      ).join('');
+      const holidayDuration = calcHolidayDuration(
+        stu['Closing Date'] || SCHOOL_CONFIG.closingDate,
+        stu.resumption
+      );
 
       card.innerHTML = `
         <div class="rc-header">
@@ -5053,43 +5762,40 @@ function renderCards(container, rawStudents) {
             <h2>${escapeHtml(SCHOOL_CONFIG.name)}</h2>
             <p class="rc-address">${escapeHtml(SCHOOL_CONFIG.address)}</p>
             ${contactHtml}
+            <div class="rc-motto"><span>MOTTO:</span> ${escapeHtml(SCHOOL_CONFIG.motto).toUpperCase()}</div>
           </div>
           <div class="rc-photo-box">${photoHtml}</div>
         </div>
 
-        <div class="rc-motto"><span>MOTTO:</span> ${escapeHtml(SCHOOL_CONFIG.motto).toUpperCase()}</div>
+        <hr class="rc-divider">
 
         <div class="rc-banner-wrap">
           <span class="rc-banner">${escapeHtml(stu.term).toUpperCase()} REPORT SHEET</span>
         </div>
 
         <div class="rc-infobox">
-          <div class="rc-info-row">
-            <span class="rc-field"><span class="rc-label">Name:</span><span class="rc-value">${escapeHtml(stu['Name'])}</span></span>
-            <span class="rc-field"><span class="rc-label">Class:</span><span class="rc-value">${escapeHtml(stu.classType)} (${escapeHtml(stu.classSection)})</span></span>
-            <span class="rc-field"><span class="rc-label">Gender:</span><span class="rc-value">${escapeHtml(stu['Gender']||'-')}</span></span>
-            <span class="rc-field"><span class="rc-label">Term:</span><span class="rc-value">${escapeHtml(stu.term)}</span></span>
-          </div>
-          <div class="rc-info-row">
-            <span class="rc-field"><span class="rc-label">Session:</span><span class="rc-value">${escapeHtml(stu.session)}</span></span>
-            <span class="rc-field"><span class="rc-label">No in Class:</span><span class="rc-value">${totalInClass}</span></span>
-            <span class="rc-field"><span class="rc-label">Date of Birth:</span><span class="rc-value">${dob || '&nbsp;&nbsp;&nbsp;&nbsp;'}</span></span>
-            <span class="rc-field"><span class="rc-label">Admission No:</span><span class="rc-value">${escapeHtml(stu['Admission No']||'-')}</span></span>
-          </div>
-          <div class="rc-info-row">
-            <span class="rc-field"><span class="rc-label">No of Times School Opened:</span><span class="rc-value">${escapeHtml(String(stu.daysTerm))}</span></span>
-            <span class="rc-field"><span class="rc-label">No of Times Present:</span><span class="rc-value">${escapeHtml(String(stu.daysPresent))}</span></span>
-            <span class="rc-field"><span class="rc-label">No of Times Absent:</span><span class="rc-value">${escapeHtml(String(stu.daysAbsent))}</span></span>
-          </div>
-          <div class="rc-info-row">
-            <span class="rc-field"><span class="rc-label">Closing Date:</span><span class="rc-value">${closingDate || '&nbsp;&nbsp;&nbsp;&nbsp;'}</span></span>
-            <span class="rc-field"><span class="rc-label">Resumption Date:</span><span class="rc-value">${escapeHtml(stu.resumption)}</span></span>
-          </div>
-          <div class="rc-info-row rc-final">
-            <span class="rc-field"><span class="rc-label">Overall Total:</span><span class="rc-value">${escapeHtml(stu.totalMarks.toFixed(2))}</span></span>
-            <span class="rc-field"><span class="rc-label">Average:</span><span class="rc-value">${escapeHtml(String(stu.avg))}</span></span>
-            <span class="rc-field"><span class="rc-label">Percentage:</span><span class="rc-value">${percentage}%</span></span>
-            <span class="rc-field"><span class="rc-label">Position:</span><span class="rc-value"><span class="pos-plain" style="font-size:12px;display:inline;">${escapeHtml(String(stu._pos))}/${totalInClass}</span></span></span>
+          <div class="rc-info-cols">
+            <div class="rc-info-col-left">
+              <div class="rc-info-line"><span class="rc-label">Name:</span><span class="rc-value rc-name-value">${escapeHtml(String(stu['Name']||'').toUpperCase())}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Overall Total:</span><span class="rc-value">${escapeHtml(stu.totalMarks.toFixed(2))}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Average:</span><span class="rc-value">${escapeHtml(String(stu.avg))}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Grade:</span><span class="rc-value">${escapeHtml(String(stu.grade))}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Position:</span><span class="rc-value"><span class="pos-plain" style="font-size:12px;display:inline;">${escapeHtml(String(stu._pos))}</span></span></div>
+            </div>
+            <div class="rc-info-col-mid">
+              <div class="rc-info-line"><span class="rc-label">Gender:</span><span class="rc-value">${escapeHtml(stu['Gender']||'-')}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Admission No:</span><span class="rc-value rc-adm-value">${escapeHtml(stu['Admission No']||'-')}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Class:</span><span class="rc-value">${escapeHtml(stu.classType)} (${escapeHtml(stu.classSection)})</span></div>
+              <div class="rc-info-line"><span class="rc-label">No in Class:</span><span class="rc-value">${totalInClass}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Term:</span><span class="rc-value">${escapeHtml(stu.term)}</span></div>
+            </div>
+            <div class="rc-info-col-right">
+              <div class="rc-info-line"><span class="rc-label">Session:</span><span class="rc-value">${escapeHtml(stu.session)}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Date of Birth:</span><span class="rc-value">${dob || '&nbsp;&nbsp;&nbsp;&nbsp;'}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Closing Date:</span><span class="rc-value">${closingDate || '&nbsp;&nbsp;&nbsp;&nbsp;'}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Resumption Date:</span><span class="rc-value">${escapeHtml(stu.resumption)}</span></div>
+              <div class="rc-info-line"><span class="rc-label">Holiday Duration:</span><span class="rc-value">${holidayDuration}</span></div>
+            </div>
           </div>
         </div>
 
@@ -5098,6 +5804,7 @@ function renderCards(container, rawStudents) {
           <table>
             <thead>
               <tr>
+                <th>S/N</th>
                 <th style="text-align:left">Subject</th>
                 <th>1st CA (${mode.s1})</th>
                 <th>2nd CA (${mode.s2})</th>
@@ -5113,35 +5820,10 @@ function renderCards(container, rawStudents) {
           </table>
         </div>
 
-        ${isThirdTerm ? annualSummaryHtml : ''}
-
-        <div class="rc-triple-row">
-          <div class="rc-box rc-domains-box">
-            <div class="rc-box-head">Domains</div>
-            <table>
-              <thead><tr><td style="font-weight:900;">Domain</td><td class="rc-dom-rating" style="font-weight:900;">Rating</td></tr></thead>
-              <tbody>${domainsRowsHtml}</tbody>
-            </table>
-          </div>
-          <div class="rc-box rc-keys-box">
-            <div class="rc-box-head">Keys to Grading</div>
-            ${keysGradingHtml}
-            <div class="rc-keys-sub">Keys to Rating</div>
-            ${keysRatingHtml}
-          </div>
-          <div class="rc-box rc-qr-box">
-            <div class="rc-box-head">QR Code Verification</div>
-            <div class="rc-qr-body">
-              <div id="qrcode-${stu._idx}" class="qr-code-container"></div>
-              <div class="rc-qr-caption">Scan to verify the authenticity of this report sheet.</div>
-              <button class="card-dl-btn" onclick="downloadSingleCard(this)">📥 Download</button>
-            </div>
-          </div>
-        </div>
+        ${annualSummaryHtml}
 
         <div class="rc-remarks-box">
           <div class="rc-remark-line"><span class="rc-label">Class Teacher's Remark:</span>${escapeHtml(remarkText)}</div>
-          <div class="rc-remark-line"><span class="rc-label">Head Teacher's Remark:</span>${escapeHtml(headTeacherRemark)}</div>
           <div class="bottom-row">
             <div class="signature-block">
               ${formMasterSigHtml}
@@ -5149,9 +5831,11 @@ function renderCards(container, rawStudents) {
               <div style="font-weight:900;text-align:center;">${escapeHtml(formMasterName)}</div>
               <div class="sig-caption">Form Master</div>
             </div>
-            <div style="text-align:center;font-size:10px;font-weight:800;color:#2A1810;">
-              <div class="rc-label" style="color:var(--rc-red);">Date:</div>
-              ${escapeHtml(new Date().toLocaleDateString())}
+            <div class="rc-mid-col">
+              <div id="qrcode-${stu._idx}" class="qr-code-container"></div>
+              <button class="card-dl-btn" onclick="downloadSingleCard(this)">📥 Download</button>
+              <div class="rc-qr-caption">Scan to verify authenticity</div>
+              <div class="rc-mid-date"><span class="rc-label" style="color:var(--rc-red);">Date:</span> ${escapeHtml(new Date().toLocaleDateString())}</div>
             </div>
             <div class="signature-block">
               ${authoritySigHtml}
@@ -5176,7 +5860,7 @@ function renderCards(container, rawStudents) {
 
     const verifyUrl      = SCHOOL_CONFIG.primaryWebsite;
     const authorityName  = SCHOOL_CONFIG.headmasterName;
-    const fmName         = SCHOOL_CONFIG.primaryFormMasterName;
+    const fmName         = (formMasterOverride && formMasterOverride.trim()) ? formMasterOverride.trim() : SCHOOL_CONFIG.primaryFormMasterName;
 
     const qrText =
       `SCHOOL: ${SCHOOL_CONFIG.name}\n` +
@@ -5192,12 +5876,20 @@ function renderCards(container, rawStudents) {
       `VERIFY: ${verifyUrl}`;
 
     qrContainer.innerHTML = '';
-    new QRCode(qrContainer, {
-      text: qrText,
-      width: 100, height: 100,
-      colorDark: '#1A0F08', colorLight: '#ffffff',
-      correctLevel: QRCode.CorrectLevel.M
-    });
+    // Guarded: if the QRCode library failed to load (slow network, blocked
+    // script, etc.) this must NOT throw — an uncaught error here used to
+    // abort the entire render loop, leaving #reportArea empty and making
+    // Print/Download report "no cards found" even though data loaded fine.
+    try {
+      new QRCode(qrContainer, {
+        text: qrText,
+        width: 112, height: 112,
+        colorDark: '#1A0F08', colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    } catch (err) {
+      console.error('QR code generation failed for', stu['Name'], err);
+    }
   });
 
   /* Set watermark CSS var for print */
@@ -5255,10 +5947,9 @@ function downloadSingleCard(buttonEl) {
   const card = buttonEl.closest('.card');
   if (!card) return;
 
-  const rows      = card.querySelectorAll('.rc-infobox .rc-info-row');
-  const admEl     = rows[1] ? rows[1].querySelectorAll('.rc-value')[3] : null; // Admission No is the 4th field on row 2
+  const admEl     = card.querySelector('.rc-infobox .rc-adm-value');
   const admNo     = admEl ? admEl.textContent.trim() : 'REPORT';
-  const nameEl    = rows[0] ? rows[0].querySelectorAll('.rc-value')[0] : null; // Name is the 1st field on row 1
+  const nameEl    = card.querySelector('.rc-infobox .rc-name-value');
   const stuName   = nameEl ? nameEl.textContent.trim() : '';
   const cleanName = stuName.split(/\s+/).slice(0,2).join('_').replace(/[^a-z0-9]/gi,'').toUpperCase();
   const filename  = `${admNo.replace(/[^a-z0-9]/gi,'_')}_${cleanName}.pdf`;
@@ -5276,7 +5967,14 @@ function downloadSingleCard(buttonEl) {
     html2canvas: {
       scale:           2,
       useCORS:         true,
-      allowTaint:      true,
+      /* NOTE: allowTaint was removed on purpose. allowTaint:true lets
+         cross-origin images (e.g. the school logo / signature images)
+         draw onto the canvas even without proper CORS headers — but that
+         "taints" the canvas, and reading a tainted canvas (which is what
+         html2pdf does internally to build the PDF) throws a
+         SecurityError that silently killed the whole download with no
+         visible error. useCORS alone will just skip an image that fails
+         CORS instead of crashing the export. */
       logging:         false,
       backgroundColor: '#ffffff',
       scrollX:         0,
@@ -5285,8 +5983,13 @@ function downloadSingleCard(buttonEl) {
     jsPDF: { unit:'mm', format:'a4', orientation:'portrait' }
   };
   return html2pdf().set(opt).from(card).save()
-    .then(() => {
-      // Restore
+    .catch(err => {
+      console.error('downloadSingleCard failed:', err);
+      showToast('❌ Could not download this card. See console for details.', 'error');
+    })
+    .finally(() => {
+      // Always restore — even if the export above failed — so the card
+      // never gets stuck with a hidden download button or baked colours.
       buttonEl.style.visibility = 'visible';
       unbakeComputedColors(card);
     });
@@ -5340,14 +6043,28 @@ async function downloadReportsIndividually() {
   const cards = document.querySelectorAll('#reportArea .card');
   if (!cards.length) { showToast('❌ No report cards found.', 'error'); return; }
   showToast(`⏳ Downloading ${cards.length} cards…`);
+  let succeeded = 0, failed = 0;
   for (let i = 0; i < cards.length; i++) {
     const tempBtn = document.createElement('button');
     cards[i].appendChild(tempBtn);
-    await downloadSingleCard(tempBtn);
+    try {
+      await downloadSingleCard(tempBtn);
+      succeeded++;
+    } catch (err) {
+      // downloadSingleCard already catches its own errors internally, but
+      // this guards against anything unexpected so ONE failing card can
+      // never silently stop the rest of the batch from downloading.
+      console.error(`Card ${i + 1} failed to download:`, err);
+      failed++;
+    }
     tempBtn.remove();
     await new Promise(r => setTimeout(r, 400));
   }
-  showToast('✅ All cards downloaded!');
+  if (failed) {
+    showToast(`⚠️ ${succeeded} downloaded, ${failed} failed. Check console for details.`, 'error');
+  } else {
+    showToast('✅ All cards downloaded!');
+  }
 }
 
 /* ============================================================
@@ -5358,40 +6075,40 @@ function safePrint() {
   if (!reportCards.length) { showToast('❌ No report cards to print.', 'error'); return; }
   showToast('⏳ Preparing print view…');
 
-  const pc = $('printContainer');
-  pc.innerHTML = '';
+  try {
+    const pc = $('printContainer');
+    pc.innerHTML = '';
 
-  reportCards.forEach(card => {
-    const clone = card.cloneNode(true);
+    reportCards.forEach(card => {
+      const clone = card.cloneNode(true);
 
-    // Remove interactive buttons (download / QR-verify label stays)
-    clone.querySelectorAll('button').forEach(b => b.remove());
+      // Remove interactive buttons (download / QR-verify label stays)
+      clone.querySelectorAll('button').forEach(b => b.remove());
 
-    // Carry the computed CSS colour variables into the clone as inline style
-    // so print rendering sees the same colours as the screen view.
-    const computed = window.getComputedStyle(card);
-    const cssVars = [
-      '--primary','--soft','--accent','--muted','--border',
-      '--rc-navy','--rc-green','--rc-green-bg','--rc-blue','--rc-blue-bg',
-      '--rc-orange','--rc-orange-bg','--rc-purple','--rc-purple-bg','--rc-red'
-    ];
-    const inlineVars = cssVars
-      .map(v => `${v}:${computed.getPropertyValue(v).trim()}`)
-      .join(';');
+      // Attach the clone to the document FIRST — getComputedStyle only
+      // resolves real values (CSS vars, cascade, inheritance) once an
+      // element is actually connected to the document. Baking colours
+      // on a still-detached clone silently does nothing useful.
+      pc.appendChild(clone);
 
-    // Only add inline vars if not already present (prevents duplicating)
-    const existingStyle = clone.getAttribute('style') || '';
-    clone.setAttribute('style', existingStyle + ';' + inlineVars);
+      // Bake real computed colours into the clone as inline styles, as an
+      // extra safety net in case a browser's print engine doesn't fully
+      // resolve CSS custom properties on cloned nodes.
+      bakeComputedColors(clone);
+    });
 
-    // Ensure every colour zone in the clone also carries explicit, baked-in
-    // colours (some browsers strip CSS vars from clones in print context)
-    bakeComputedColors(clone);
-
-    pc.appendChild(clone);
-  });
-
-  // Give browser time to layout before printing
-  setTimeout(() => window.print(), 2000);
+    // Give browser time to layout before printing
+    setTimeout(() => {
+      try { window.print(); }
+      catch (err) {
+        console.error('window.print() failed:', err);
+        showToast('❌ Could not open the print dialog.', 'error');
+      }
+    }, 500);
+  } catch (err) {
+    console.error('safePrint failed:', err);
+    showToast('❌ Could not prepare the print view. See console for details.', 'error');
+  }
 }
 
 /* ============================================================
@@ -5399,125 +6116,6 @@ function safePrint() {
    ============================================================ */
 function clearOnFocus(el, def)  { if (el.value === def) el.value = ''; }
 function restoreOnBlur(el, def) { if (!el.value.trim()) el.value = def; }
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — Performance Progress Tracker
-   Purpose: Calculate and display CA + Exam completion progress
-   per class and school-wide.
-   ============================================================ */
-
-/* Calculate progress stats from a list of student records */
-function calcProgressStats(records) {
-  if (!records.length) return { caFilled:0, caTotal:0, examFilled:0, examTotal:0 };
-
-  const headers    = Object.keys(records[0]);
-  const caKeys     = headers.filter(h => h.includes('_CA'));
-  const examKeys   = headers.filter(h => h.includes('_Exams'));
-
-  let caFilled = 0, caTotal = 0, examFilled = 0, examTotal = 0;
-
-  records.forEach(stu => {
-    caKeys.forEach(k => {
-      caTotal++;
-      const val = parseFloat(stu[k]);
-      if (!isNaN(val) && val > 0) caFilled++;
-    });
-    examKeys.forEach(k => {
-      examTotal++;
-      const val = parseFloat(stu[k]);
-      if (!isNaN(val) && val > 0) examFilled++;
-    });
-  });
-
-  return { caFilled, caTotal, examFilled, examTotal };
-}
-
-/* Build HTML for a progress card (CA or Exam) */
-function progressCardHtml(label, filled, total) {
-  const pct    = total > 0 ? Math.round((filled / total) * 100) : 0;
-  const color  = pct >= 80 ? '#C9973F' : pct >= 50 ? '#C9973F' : '#B3401F';
-  const pending = total - filled;
-  return `
-    <div class="progress-card">
-      <div class="progress-card-title">${label}</div>
-      <div class="progress-pct" style="color:${color};">${pct}%</div>
-      <div class="progress-bar-wrap">
-        <div class="progress-bar-fill" style="width:${pct}%;background:${color};"></div>
-      </div>
-      <div class="progress-detail">✅ Completed: ${filled} cells</div>
-      <div class="progress-detail">⏳ Pending: ${pending} cells</div>
-      <div class="progress-detail">📊 Total Cells: ${total}</div>
-    </div>`;
-}
-
-/* Load progress data for all classes */
-let currentProgressTerm = 'First Term';
-
-function selectProgressTerm(term, btn) {
-  currentProgressTerm = term;
-  document.querySelectorAll('.progress-term-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  // Reset results when term changes
-  document.getElementById('progress-class-list').innerHTML = '';
-  document.getElementById('progress-school-summary').style.display = 'none';
-}
-
-async function loadAllClassProgress() {
-  const loader  = $('progress-loading');
-  const listEl  = $('progress-class-list');
-  const summEl  = $('progress-school-summary');
-  const gridEl  = $('progress-school-grid');
-
-  loader.classList.add('visible');
-  listEl.innerHTML = '';
-  summEl.style.display = 'none';
-
-  let totalCaFilled = 0, totalCaTotal = 0, totalExamFilled = 0, totalExamTotal = 0;
-
-  for (const className of Object.keys(CLASS_LINKS)) {
-    if (!classHasAnyUrl(className)) continue;
-    const url = getTermUrl(className, currentProgressTerm);
-    if (!url) continue;
-    try {
-      const csv     = await fetchCSV(url);
-      const records = parseCSV(csv);
-      if (!records.length) continue;
-
-      const stats = calcProgressStats(records);
-      totalCaFilled   += stats.caFilled;
-      totalCaTotal    += stats.caTotal;
-      totalExamFilled += stats.examFilled;
-      totalExamTotal  += stats.examTotal;
-
-      const block = document.createElement('div');
-      block.style.marginBottom = '16px';
-      block.innerHTML = `
-        <div style="font-size:13px;font-weight:800;color:var(--ad-ink);margin-bottom:8px;padding:6px 10px;background:var(--ad-indigo-lt);border-left:3px solid var(--ad-indigo);border-radius:4px;letter-spacing:.02em;">📋 ${className}</div>
-        <div class="progress-tracker-grid">
-          ${progressCardHtml('CA Progress', stats.caFilled, stats.caTotal)}
-          ${progressCardHtml('Exam Progress', stats.examFilled, stats.examTotal)}
-        </div>`;
-      listEl.appendChild(block);
-    } catch(e) {
-      const errBlock = document.createElement('div');
-      errBlock.innerHTML = `<div style="color:var(--dash-danger);font-size:12px;margin-bottom:8px;">❌ ${className}: failed to load</div>`;
-      listEl.appendChild(errBlock);
-    }
-  }
-
-  loader.classList.remove('visible');
-
-  // School-wide summary
-  if (totalCaTotal > 0 || totalExamTotal > 0) {
-    gridEl.innerHTML = `
-      ${progressCardHtml('School-Wide CA Progress', totalCaFilled, totalCaTotal)}
-      ${progressCardHtml('School-Wide Exam Progress', totalExamFilled, totalExamTotal)}`;
-    summEl.style.display = 'block';
-  }
-
-  showToast('✅ Progress loaded for ' + currentProgressTerm + '!');
-}
-/* END CUSTOM EDIT SECTION — Progress Tracker */
 
 /* ============================================================
    START CUSTOM EDIT SECTION — Class Analytics
@@ -5534,6 +6132,19 @@ function computeAnalytics(records, className) {
     headers.filter(h => h.includes('_CA') || h.includes('_Exams')).map(h => h.split('_')[0])
   )];
 
+  // ── FIX: exclude subjects that are blank/zero for EVERY student in
+  // the class from the average's divisor (same rule as renderCards). ──
+  const activeSubjectsSet = new Set(
+    subjects.filter(sub => records.some(s => {
+      const m = getScoringMode(s['Class Category'] || 'Primary');
+      const total = (+s[sub + '_CA1']   || 0) +
+                    (+s[sub + '_CA2']   || 0) +
+                    (m.isJssSs ? (+s[sub + '_CA3'] || 0) : 0) +
+                    (+s[sub + '_Exams'] || 0);
+      return total > 0;
+    }))
+  );
+
   let maleCount = 0, femaleCount = 0;
   let passCount = 0, failCount = 0;
   let highestAvg = -Infinity, lowestAvg = Infinity;
@@ -5548,6 +6159,7 @@ function computeAnalytics(records, className) {
     const mode = getScoringMode(stu['Class Category'] || 'Primary');
     let total = 0, count = 0;
     subjects.forEach(sub => {
+      if (!activeSubjectsSet.has(sub)) return;
       total += (+stu[sub + '_CA1']   || 0) +
                (+stu[sub + '_CA2']   || 0) +
                (mode.isJssSs ? (+stu[sub + '_CA3'] || 0) : 0) +
@@ -5575,7 +6187,7 @@ function computeAnalytics(records, className) {
     highestName,
     lowestName,
     passCount,
-    subjectCount: subjects.length,
+    subjectCount: activeSubjectsSet.size,
     classAvg, passRate, failRate
   };
 }
@@ -5611,20 +6223,31 @@ async function computeStudentAnnualAvg(className) {
     ...Object.keys(thirdMap)
   ]);
 
-  function extractStudentAvg(row) {
+  // Same rule as elsewhere: a subject blank/zero for EVERY student in a
+  // given term's class roster is excluded from that term's average
+  // divisor — passing `allRows` (the whole term's map values) lets us
+  // detect that at the class level rather than per-student.
+  function extractStudentAvg(row, allRows) {
     if (!row) return null;
     const headers = Object.keys(row);
     const subjects = [...new Set(
       headers.filter(h => h.includes('_CA') || h.includes('_Exams')).map(h => h.split('_')[0])
     )];
     if (!subjects.length) return null;
+    const rowsForActiveCheck = (allRows && allRows.length) ? allRows : [row];
+    const subjectTotal = (r, sub) => (+r[sub+'_CA1']||0)+(+r[sub+'_CA2']||0)+(+r[sub+'_CA3']||0)+(+r[sub+'_Exams']||0);
+    const activeSubjects = subjects.filter(sub => rowsForActiveCheck.some(r => subjectTotal(r, sub) > 0));
     let total = 0, count = 0;
-    subjects.forEach(sub => {
-      total += (+row[sub+'_CA1']||0)+(+row[sub+'_CA2']||0)+(+row[sub+'_CA3']||0)+(+row[sub+'_Exams']||0);
+    activeSubjects.forEach(sub => {
+      total += subjectTotal(row, sub);
       count++;
     });
     return count ? +(total / count).toFixed(2) : null;
   }
+
+  const firstRows  = Object.values(firstMap);
+  const secondRows = Object.values(secondMap);
+  const thirdRows  = Object.values(thirdMap);
 
   let best = null;
   allAdm.forEach(adm => {
@@ -5632,9 +6255,9 @@ async function computeStudentAnnualAvg(className) {
     const name = (row && row['Name']) ? row['Name'] : '';
     if (!name) return;
     const avgs = [
-      extractStudentAvg(firstMap[adm]),
-      extractStudentAvg(secondMap[adm]),
-      extractStudentAvg(thirdMap[adm])
+      extractStudentAvg(firstMap[adm], firstRows),
+      extractStudentAvg(secondMap[adm], secondRows),
+      extractStudentAvg(thirdMap[adm], thirdRows)
     ].filter(v => v !== null);
     if (!avgs.length) return;
     const annual = +(avgs.reduce((a,b)=>a+b,0)/avgs.length).toFixed(2);
@@ -6134,8 +6757,6 @@ window.openClassDetail             = openClassDetail;
 window.filterDetailTable           = filterDetailTable;
 window.selectDetailTerm            = selectDetailTerm;
 window.generateFromDetail          = generateFromDetail;
-window.loadAllClassProgress        = loadAllClassProgress;
-window.selectProgressTerm          = selectProgressTerm;
 window.loadAllAnalytics            = loadAllAnalytics;
 window.downloadAnalyticsPDF        = downloadAnalyticsPDF;
 window.downloadAnalyticsPDF        = downloadAnalyticsPDF;
@@ -7245,6 +7866,1017 @@ function unmountLetterTemplate(el) {
 /* END CUSTOM EDIT SECTION — PDF Letter Header Builder */
 
 /* ============================================================
+   START CUSTOM EDIT SECTION — Master List
+   Purpose: Per-class letter-headed student roster (Master List),
+   downloadable and printable, for every class connected in
+   CLASS_LINKS. Primary 6 classes additionally get a Third Term
+   Position List (Name, Gender, Overall Mark, Average, Position).
+   ============================================================ */
+
+/** Turns 1 → "1st", 2 → "2nd", 3 → "3rd", 4 → "4th" … */
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/** Fetches the best available student list for a class — prefers
+    Third Term, then Second, then First — since the general Master
+    List is a bio-data roster, not tied to one specific term. */
+async function fetchBestAvailableStudents(className) {
+  for (const term of ['Third Term', 'Second Term', 'First Term']) {
+    const url = getTermUrl(className, term);
+    if (!url) continue;
+    try {
+      const csv = await fetchCSV(url);
+      const records = parseCSV(csv);
+      if (records.length) return { records, term };
+    } catch {
+      /* try the next term */
+    }
+  }
+  return { records: [], term: null };
+}
+
+/** Lightweight ranking calculator — mirrors the scoring logic used in
+    renderCards() but only computes totals/averages/positions (no
+    per-subject HTML), for the Primary 6 Position List. */
+function computeClassRanking(rawStudents) {
+  if (!rawStudents.length) return [];
+  const allHeaders = Object.keys(rawStudents[0]);
+  const normalizeHeader = h => h.replace(/\s+/g, ' ').trim().toLowerCase();
+  const headerLookup = {};
+  allHeaders.forEach(h => { headerLookup[normalizeHeader(h)] = h; });
+
+  const seenSubjects = new Map();
+  allHeaders.forEach(h => {
+    if (h.includes('_CA') || h.includes('_Exams')) {
+      const rawName = h.split('_')[0];
+      const key = normalizeHeader(rawName);
+      if (!seenSubjects.has(key)) seenSubjects.set(key, rawName.trim());
+    }
+  });
+  const subjects = [...seenSubjects.values()];
+  if (!subjects.length) return [];
+
+  const getSubjVal = (stu, sub, suffix) => {
+    const actualHeader = headerLookup[normalizeHeader(`${sub}_${suffix}`)];
+    return actualHeader ? (stu[actualHeader] || 0) : 0;
+  };
+
+  // ── FIX: same as renderCards — exclude subjects that are blank/zero
+  // for EVERY student in the class from the average's divisor. ──
+  const activeSubjectsSet = new Set(
+    subjects.filter(sub => rawStudents.some(s => {
+      const cat = s['Class Category'] || 'Primary';
+      const m   = getScoringMode(cat);
+      const s1  = getSubjVal(s, sub, 'CA1');
+      const s2  = getSubjVal(s, sub, 'CA2');
+      const s3  = m.isJssSs ? getSubjVal(s, sub, 'CA3') : 0;
+      const ex  = getSubjVal(s, sub, 'Exams');
+      return (s1 + s2 + s3 + ex) > 0;
+    }))
+  );
+
+  const ranked = rawStudents.map(stu => {
+    const category = stu['Class Category'] || 'Primary';
+    const mode = getScoringMode(category);
+    let totalMarks = 0, subjectCount = 0;
+    subjects.forEach(sub => {
+      const s1   = getSubjVal(stu, sub, 'CA1');
+      const s2   = getSubjVal(stu, sub, 'CA2');
+      const s3   = mode.isJssSs ? getSubjVal(stu, sub, 'CA3') : 0;
+      const exam = getSubjVal(stu, sub, 'Exams');
+      if (activeSubjectsSet.has(sub)) {
+        totalMarks += (s1 + s2 + s3 + exam);
+        subjectCount++;
+      }
+    });
+    const avg = subjectCount ? +(totalMarks / subjectCount).toFixed(2) : 0;
+    return { name: stu['Name'] || '—', gender: stu['Gender'] || '—', totalMarks, avg };
+  });
+
+  ranked.sort((a, b) => b.avg - a.avg);
+  let prevAvg = null, prevPos = null;
+  ranked.forEach((cur, i) => {
+    if (i === 0) { cur.pos = 1; prevAvg = cur.avg; prevPos = 1; }
+    else if (cur.avg === prevAvg) { cur.pos = prevPos; }
+    else { cur.pos = i + 1; prevAvg = cur.avg; prevPos = cur.pos; }
+  });
+  return ranked;
+}
+
+/** Builds the <table> HTML + metadata for a class's general Master
+    List roster (Name, Admission No, Gender, Date of Birth). */
+async function buildMasterListTableHtml(className) {
+  const { records, term } = await fetchBestAvailableStudents(className);
+  if (!records.length) return null;
+
+  // Keep students in the same order as the Google Sheet (no alphabetizing)
+  const sorted = records;
+
+  const rows = sorted.map((s, i) => `
+    <tr style="background:${i % 2 === 0 ? '#fff' : '#FBF6EC'};">
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:700;">${i + 1}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:800;color:#3D2314;">${escapeHtml(String(s['Name'] || '—').toUpperCase())}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(s['Admission No'] || '—')}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(s['Gender'] || '—')}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(s['Date of Birth'] || s['DOB'] || '—')}</td>
+    </tr>`).join('');
+
+  const tableHtml = `
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
+      <thead>
+        <tr style="background:#5C3317;color:#fff;">
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">#</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Name</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Admission No</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Gender</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Date of Birth</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="background:#FBF6EC;">
+          <td colspan="5" style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;text-align:right;">
+            Total Students: ${sorted.length}
+          </td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  return { tableHtml, count: sorted.length, term };
+}
+
+/** Builds the <table> HTML + metadata for a Primary 6 class's Third
+    Term Position List (Name, Gender, Overall Mark, Average, Position). */
+async function buildPositionListTableHtml(className) {
+  const url = getTermUrl(className, 'Third Term');
+  if (!url) return null;
+  const csv = await fetchCSV(url);
+  const records = parseCSV(csv);
+  if (!records.length) return null;
+
+  const ranked = computeClassRanking(records);
+  if (!ranked.length) return null;
+
+  const rows = ranked.map((s, i) => `
+    <tr style="background:${i % 2 === 0 ? '#fff' : '#FBF6EC'};">
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:700;">${i + 1}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:800;color:#3D2314;">${escapeHtml(String(s.name).toUpperCase())}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(s.gender)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;text-align:center;">${s.totalMarks.toFixed(2)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;text-align:center;">${s.avg}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;text-align:center;font-weight:900;color:#5C3317;">${ordinal(s.pos)}</td>
+    </tr>`).join('');
+
+  const tableHtml = `
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
+      <thead>
+        <tr style="background:#5C3317;color:#fff;">
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">#</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Name</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Gender</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:center;font-size:11px;text-transform:uppercase;">Overall Mark</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:center;font-size:11px;text-transform:uppercase;">Average</th>
+          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:center;font-size:11px;text-transform:uppercase;">Position</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="background:#FBF6EC;">
+          <td colspan="6" style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;text-align:right;">
+            Total Students: ${ranked.length}
+          </td>
+        </tr>
+      </tfoot>
+    </table>`;
+
+  return { tableHtml, count: ranked.length };
+}
+
+/** Populate the Master List grid — one card per class, each with
+    Download/Print buttons; Primary 6 classes get extra Position
+    List buttons if their Third Term sheet is connected. */
+function renderMasterListGrid() {
+  const grid = $('masterListGrid');
+  if (!grid) return;
+  const classNames = Object.keys(CLASS_LINKS);
+  grid.innerHTML = classNames.map(name => {
+    const meta       = CLASS_META[name] || { icon: '📋', category: 'primary', badge: 'primary' };
+    const isPrimary6 = /primary\s*6/i.test(name);
+    const hasThird   = !!getTermUrl(name, 'Third Term');
+    const safeName   = name.replace(/'/g, "\\'");
+    return `
+      <div class="class-card cat-${meta.badge}" style="cursor:default;">
+        <div class="class-card-badge badge-${meta.badge}">${meta.category.toUpperCase()}</div>
+        <div class="class-card-icon">${meta.icon}</div>
+        <div class="class-card-name">${escapeHtml(name)}</div>
+        <div class="class-card-sub">Student Roster</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;">
+          <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="downloadMasterList('${safeName}')">📥 Download Master List</button>
+          <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="printMasterListDoc('${safeName}')">🖨️ Print Master List</button>
+          ${isPrimary6 && hasThird ? `
+            <div style="border-top:1.5px dashed rgba(92,51,23,0.25);margin-top:4px;padding-top:8px;">
+              <div style="font-size:10px;font-weight:900;color:#6A3FA0;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">🎓 3rd Term Position List</div>
+              <button class="btn-report btn-report-primary" style="width:100%;justify-content:center;margin-bottom:6px;" onclick="downloadPositionList('${safeName}')">📥 Download Position List</button>
+              <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="printPositionListDoc('${safeName}')">🖨️ Print Position List</button>
+            </div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/** Populate the Teacher Dashboard's Master List grid — same as the
+    admin one, but scoped to only the classes this teacher is
+    assigned to (from teacherMyClasses), in the order they were
+    assigned rather than alphabetically. */
+function renderTeacherMasterListGrid() {
+  const grid = $('teacherMasterListGrid');
+  if (!grid) return;
+
+  // De-duplicate real class names while preserving assignment order
+  const seen = new Set();
+  const classNames = [];
+  (teacherMyClasses || []).forEach(c => {
+    if (!seen.has(c.realClassName)) { seen.add(c.realClassName); classNames.push(c.realClassName); }
+  });
+
+  if (!classNames.length) {
+    grid.innerHTML = '<p class="t-empty-note" style="grid-column:1/-1;">No classes assigned yet. Contact the school admin.</p>';
+    return;
+  }
+
+  grid.innerHTML = classNames.map(name => {
+    const meta       = CLASS_META[name] || { icon: '📋', category: 'primary', badge: 'primary' };
+    const isPrimary6 = /primary\s*6/i.test(name);
+    const hasThird   = !!getTermUrl(name, 'Third Term');
+    const safeName   = name.replace(/'/g, "\\'");
+    return `
+      <div class="class-card cat-${meta.badge}" style="cursor:default;">
+        <div class="class-card-badge badge-${meta.badge}">${meta.category.toUpperCase()}</div>
+        <div class="class-card-icon">${meta.icon}</div>
+        <div class="class-card-name">${escapeHtml(name)}</div>
+        <div class="class-card-sub">Student Roster</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px;">
+          <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="downloadMasterList('${safeName}')">📥 Download Master List</button>
+          <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="printMasterListDoc('${safeName}')">🖨️ Print Master List</button>
+          ${isPrimary6 && hasThird ? `
+            <div style="border-top:1.5px dashed rgba(92,51,23,0.25);margin-top:4px;padding-top:8px;">
+              <div style="font-size:10px;font-weight:900;color:#6A3FA0;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">🎓 3rd Term Position List</div>
+              <button class="btn-report btn-report-primary" style="width:100%;justify-content:center;margin-bottom:6px;" onclick="downloadPositionList('${safeName}')">📥 Download Position List</button>
+              <button class="btn-report btn-report-outline" style="width:100%;justify-content:center;" onclick="printPositionListDoc('${safeName}')">🖨️ Print Position List</button>
+            </div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/** Shows/hides the small "Generating document…" loading bar on the
+    Master List tab. */
+function setMasterListLoading(on) {
+  document.querySelectorAll('.masterlist-loading-el').forEach(loader => {
+    loader.classList.toggle('visible', !!on);
+  });
+}
+
+async function downloadMasterList(className) {
+  setMasterListLoading(true);
+  showToast(`⏳ Generating Master List for ${className}…`);
+  try {
+    const built = await buildMasterListTableHtml(className);
+    if (!built) {
+      showToast(`❌ No student data found for ${className}.`, 'error');
+      return;
+    }
+    const html = buildLetterPdfHtml(
+      `Master List — ${className}`,
+      `Class: ${className} | Total: ${built.count} student(s) | Session: ${SCHOOL_CONFIG.session}`,
+      built.tableHtml
+    );
+    const el = mountLetterTemplate(html);
+    await html2pdf().set(letterPdfOptions(`Pariya_Primary_MasterList_${className.replace(/\s/g, '_')}.pdf`)).from(el).save();
+    unmountLetterTemplate(el);
+    showToast(`✅ Master List downloaded for ${className}!`);
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not generate Master List.', 'error');
+  } finally {
+    setMasterListLoading(false);
+  }
+}
+
+async function printMasterListDoc(className) {
+  setMasterListLoading(true);
+  showToast(`⏳ Preparing Master List for ${className}…`);
+  try {
+    const built = await buildMasterListTableHtml(className);
+    if (!built) {
+      showToast(`❌ No student data found for ${className}.`, 'error');
+      return;
+    }
+    const html = buildLetterPdfHtml(
+      `Master List — ${className}`,
+      `Class: ${className} | Total: ${built.count} student(s) | Session: ${SCHOOL_CONFIG.session}`,
+      built.tableHtml
+    );
+    const pc = $('printContainer');
+    pc.innerHTML = html;
+    setTimeout(() => {
+      try { window.print(); }
+      catch (err) {
+        console.error('window.print() failed:', err);
+        showToast('❌ Could not open the print dialog.', 'error');
+      }
+    }, 400);
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not prepare the print view.', 'error');
+  } finally {
+    setMasterListLoading(false);
+  }
+}
+
+async function downloadPositionList(className) {
+  setMasterListLoading(true);
+  showToast(`⏳ Generating Position List for ${className}…`);
+  try {
+    const built = await buildPositionListTableHtml(className);
+    if (!built) {
+      showToast(`❌ No Third Term data found for ${className}.`, 'error');
+      return;
+    }
+    const html = buildLetterPdfHtml(
+      `Third Term Position List — ${className}`,
+      `Class: ${className} | Total: ${built.count} student(s) | Session: ${SCHOOL_CONFIG.session}`,
+      built.tableHtml
+    );
+    const el = mountLetterTemplate(html);
+    await html2pdf().set(letterPdfOptions(`Pariya_Primary_PositionList_${className.replace(/\s/g, '_')}.pdf`)).from(el).save();
+    unmountLetterTemplate(el);
+    showToast(`✅ Position List downloaded for ${className}!`);
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not generate Position List.', 'error');
+  } finally {
+    setMasterListLoading(false);
+  }
+}
+
+async function printPositionListDoc(className) {
+  setMasterListLoading(true);
+  showToast(`⏳ Preparing Position List for ${className}…`);
+  try {
+    const built = await buildPositionListTableHtml(className);
+    if (!built) {
+      showToast(`❌ No Third Term data found for ${className}.`, 'error');
+      return;
+    }
+    const html = buildLetterPdfHtml(
+      `Third Term Position List — ${className}`,
+      `Class: ${className} | Total: ${built.count} student(s) | Session: ${SCHOOL_CONFIG.session}`,
+      built.tableHtml
+    );
+    const pc = $('printContainer');
+    pc.innerHTML = html;
+    setTimeout(() => {
+      try { window.print(); }
+      catch (err) {
+        console.error('window.print() failed:', err);
+        showToast('❌ Could not open the print dialog.', 'error');
+      }
+    }, 400);
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not prepare the print view.', 'error');
+  } finally {
+    setMasterListLoading(false);
+  }
+}
+/* END CUSTOM EDIT SECTION — Master List */
+
+/* ============================================================
+   START CUSTOM EDIT SECTION — Teacher Directory
+   Purpose: Full teacher list synced from a Google Sheet CSV
+   (columns: TeacherID, Name, Phone, Address, email, Primary 1,
+   Primary 2, Primary 3, Primary 4, Primary 5, Primary 6 — the
+   "Primary N" columns hold the subject(s) that teacher takes in
+   that class, comma-separated e.g. "English Language, Mathematics").
+   Letter-headed, downloadable and printable.
+   ============================================================ */
+
+// 👉 PASTE YOUR TEACHER DIRECTORY GOOGLE SHEET CSV LINK HERE:
+const TEACHER_DIRECTORY_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR3iRwWUDSy-t2RSUO36uBG3eDwgY0ijJFiJcjFcFeY3q7R4M3GGCF2Ccdb_B5srqZ0NsZ_P6VJwanH/pub?gid=0&single=true&output=csv";
+
+let teacherDirectoryData    = [];   // raw parsed rows
+let teacherDirectoryReady   = [];   // rows enriched with classesTaught[]
+let teacherDirLoadedOnce    = false;
+
+/** Quote-aware CSV parser — handles cells with embedded commas
+    like "English Language, Mathematics" when wrapped in quotes. */
+function parseCSVLineQuoted(line) {
+  const cols = [];
+  let cur = '', inQ = false;
+  for (let c = 0; c < line.length; c++) {
+    const ch = line[c];
+    if (ch === '"') { inQ = !inQ; }
+    else if (ch === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  cols.push(cur.trim());
+  return cols.map(v => v.replace(/^"|"$/g, '').trim());
+}
+
+function parseTeacherDirectoryCSV(csv) {
+  const lines = csv.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length < 2) return [];
+  const headers = parseCSVLineQuoted(lines[0]);
+  const records = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLineQuoted(lines[i]);
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = (cols[idx] || '').trim(); });
+    const hasIdentity = (obj['TeacherID'] || obj['Teacher ID'] || obj['Name'] || '').trim();
+    if (hasIdentity) records.push(obj);
+  }
+  return records;
+}
+
+/** Reads a teacher row's "Primary N" columns and returns only the
+    classes/subjects that teacher actually teaches. */
+function getTeacherClassesTaught(t) {
+  const out = [];
+  Object.keys(t).forEach(h => {
+    const m = h.trim().match(/^primary\s*([1-6])$/i);
+    if (!m) return;
+    const raw = (t[h] || '').trim();
+    if (!raw) return;
+    const subjects = raw.split(',').map(s => s.trim()).filter(Boolean);
+    if (subjects.length) out.push({ className: `Primary ${m[1]}`, subjects });
+  });
+  out.sort((a, b) => a.className.localeCompare(b.className, undefined, { numeric: true }));
+  return out;
+}
+
+function setTeacherDirLoading(on) {
+  const loader = $('teacherdir-loading');
+  if (!loader) return;
+  loader.classList.toggle('visible', !!on);
+}
+
+async function loadTeacherDirectory(force) {
+  if (teacherDirLoadedOnce && !force) { renderTeacherDirectoryTable(); return; }
+  if (!TEACHER_DIRECTORY_CSV_URL || TEACHER_DIRECTORY_CSV_URL.indexOf('PASTE_YOUR') === 0) {
+    $('teacherDirTableWrap').innerHTML =
+      '<p style="font-size:13px;color:var(--ad-ink3);font-weight:600;padding:20px 0;text-align:center;">' +
+      '⚠️ No Teacher Directory CSV link has been added yet.<br>' +
+      '<span style="font-size:11px;">Paste the Google Sheet CSV publish link into <code>TEACHER_DIRECTORY_CSV_URL</code> in the code.</span></p>';
+    return;
+  }
+  setTeacherDirLoading(true);
+  try {
+    const csv = await fetchCSV(TEACHER_DIRECTORY_CSV_URL);
+    teacherDirectoryData = parseTeacherDirectoryCSV(csv);
+    teacherDirectoryReady = teacherDirectoryData.map(t => ({
+      TeacherID: t['TeacherID'] || t['Teacher ID'] || '—',
+      Name:      t['Name'] || '—',
+      Phone:     t['Phone'] || '—',
+      Address:   t['Address'] || '—',
+      Email:     t['email'] || t['Email'] || '—',
+      classes:   getTeacherClassesTaught(t)
+    }));
+    teacherDirLoadedOnce = true;
+    if (!teacherDirectoryReady.length) {
+      showToast('⚠️ Teacher Directory sheet loaded but appears empty.', 'error');
+    } else {
+      showToast(`✅ ${teacherDirectoryReady.length} teacher(s) loaded.`);
+    }
+    renderTeacherDirectoryTable();
+  } catch (e) {
+    console.error(e);
+    showToast('⚠️ Could not load Teacher Directory. Check the CSV link or connection.', 'error');
+    $('teacherDirTableWrap').innerHTML =
+      '<p style="font-size:13px;color:var(--ad-ink3);font-weight:600;padding:20px 0;text-align:center;">❌ Could not load teacher data.</p>';
+  } finally {
+    setTeacherDirLoading(false);
+  }
+}
+
+/** Renders the classes/subjects a teacher takes as small badge groups. */
+function renderTeacherClassesHtml(classes) {
+  if (!classes.length) return '<span style="color:var(--ad-ink3);font-size:11.5px;">— No classes assigned —</span>';
+  return classes.map(c => `
+    <div style="margin-bottom:4px;">
+      <span class="badge-tag blue" style="margin-right:5px;">${escapeHtml(c.className)}</span>
+      ${c.subjects.map(s => `<span class="badge-tag">${escapeHtml(s)}</span>`).join(' ')}
+    </div>`).join('');
+}
+
+function getFilteredTeacherDirectory() {
+  const q = ($('teacherDirSearch') && $('teacherDirSearch').value || '').trim().toLowerCase();
+  if (!q) return teacherDirectoryReady;
+  return teacherDirectoryReady.filter(t => {
+    const classText = t.classes.map(c => c.className + ' ' + c.subjects.join(' ')).join(' ').toLowerCase();
+    return t.TeacherID.toLowerCase().includes(q) ||
+           t.Name.toLowerCase().includes(q) ||
+           t.Phone.toLowerCase().includes(q) ||
+           t.Email.toLowerCase().includes(q) ||
+           classText.includes(q);
+  });
+}
+
+function filterTeacherDirectory() { renderTeacherDirectoryTable(); }
+
+function renderTeacherDirectoryTable() {
+  const wrap = $('teacherDirTableWrap');
+  const stats = $('teacherDirStats');
+  if (!wrap) return;
+  const list = getFilteredTeacherDirectory();
+
+  if (stats) {
+    stats.textContent = teacherDirectoryReady.length
+      ? `Showing ${list.length} of ${teacherDirectoryReady.length} teacher(s)`
+      : '';
+  }
+
+  if (!list.length) {
+    wrap.innerHTML = teacherDirectoryReady.length
+      ? '<p style="font-size:13px;color:var(--ad-ink3);font-weight:600;padding:20px 0;text-align:center;">No teachers match your search.</p>'
+      : '<p style="font-size:13px;color:var(--ad-ink3);font-weight:600;padding:20px 0;text-align:center;">No teacher data loaded yet.</p>';
+    return;
+  }
+
+  const rows = list.map((t, i) => `
+    <tr>
+      <td style="text-align:center;font-weight:700;">${i + 1}</td>
+      <td style="font-weight:800;color:var(--ad-indigo);">${escapeHtml(t.TeacherID)}</td>
+      <td style="font-weight:800;">${escapeHtml(t.Name)}</td>
+      <td>${escapeHtml(t.Phone)}</td>
+      <td>${escapeHtml(t.Email)}</td>
+      <td>${escapeHtml(t.Address)}</td>
+      <td>${renderTeacherClassesHtml(t.classes)}</td>
+    </tr>`).join('');
+
+  wrap.innerHTML = `
+    <table class="student-list-table">
+      <thead>
+        <tr>
+          <th style="text-align:center;">#</th>
+          <th>Teacher ID</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Address</th>
+          <th>Classes &amp; Subjects Teaching</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+/** Builds the letter-headed table HTML (for PDF download / print) listing
+    every teacher currently matching the active search filter. */
+function buildTeacherDirectoryPdfTableHtml(list) {
+  const rows = list.map((t, i) => {
+    const classesText = t.classes.length
+      ? t.classes.map(c => `${c.className}: ${c.subjects.join(', ')}`).join('<br>')
+      : '—';
+    return `
+    <tr style="background:${i % 2 === 0 ? '#fff' : '#FBF6EC'};">
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:700;">${i + 1}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:800;color:#5C3317;">${escapeHtml(t.TeacherID)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:800;color:#3D2314;">${escapeHtml(t.Name)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(t.Phone)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(t.Email)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;">${escapeHtml(t.Address)}</td>
+      <td style="padding:8px 10px;border:1px solid #F1E2C9;font-size:11px;">${classesText}</td>
+    </tr>`;
+  }).join('');
+
+  return `
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;">
+      <thead>
+        <tr style="background:#5C3317;color:#fff;">
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">#</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Teacher ID</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Name</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Phone</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Email</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Address</th>
+          <th style="padding:9px 8px;border:1px solid #3D2314;text-align:left;font-size:10.5px;text-transform:uppercase;">Classes &amp; Subjects</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr style="background:#FBF6EC;">
+          <td colspan="7" style="padding:8px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;text-align:right;">
+            Total Teachers: ${list.length}
+          </td>
+        </tr>
+      </tfoot>
+    </table>`;
+}
+
+async function downloadTeacherDirectoryPDF() {
+  const list = getFilteredTeacherDirectory();
+  if (!list.length) {
+    showToast('❌ No teacher data to export yet.', 'error');
+    return;
+  }
+  setTeacherDirLoading(true);
+  showToast('⏳ Generating Teacher Directory PDF…');
+  try {
+    const tableHtml = buildTeacherDirectoryPdfTableHtml(list);
+    const html = buildLetterPdfHtml(
+      'Teacher Directory',
+      `Total: ${list.length} teacher(s) | Session: ${SCHOOL_CONFIG.session}`,
+      tableHtml
+    );
+    const el = mountLetterTemplate(html);
+    await html2pdf().set(letterPdfOptions('Pariya_Primary_Teacher_Directory.pdf')).from(el).save();
+    unmountLetterTemplate(el);
+    showToast('✅ Teacher Directory downloaded!');
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not generate Teacher Directory PDF.', 'error');
+  } finally {
+    setTeacherDirLoading(false);
+  }
+}
+
+async function printTeacherDirectoryDoc() {
+  const list = getFilteredTeacherDirectory();
+  if (!list.length) {
+    showToast('❌ No teacher data to print yet.', 'error');
+    return;
+  }
+  setTeacherDirLoading(true);
+  showToast('⏳ Preparing Teacher Directory for print…');
+  try {
+    const tableHtml = buildTeacherDirectoryPdfTableHtml(list);
+    const html = buildLetterPdfHtml(
+      'Teacher Directory',
+      `Total: ${list.length} teacher(s) | Session: ${SCHOOL_CONFIG.session}`,
+      tableHtml
+    );
+    const pc = $('printContainer');
+    pc.innerHTML = html;
+    setTimeout(() => {
+      try { window.print(); }
+      catch (err) {
+        console.error('window.print() failed:', err);
+        showToast('❌ Could not open the print dialog.', 'error');
+      }
+    }, 400);
+  } catch (e) {
+    console.error(e);
+    showToast('❌ Could not prepare the print view.', 'error');
+  } finally {
+    setTeacherDirLoading(false);
+  }
+}
+/* END CUSTOM EDIT SECTION — Teacher Directory */
+
+/* ============================================================
+   START CUSTOM EDIT SECTION — Teacher Portal (Login + Dashboard)
+   Purpose: Lets a teacher sign in with their TeacherID + a shared
+   password, then view their profile and drill down through
+   My Classes → Subject → Term → Student Scores (CA1/CA2/Exams),
+   reading live from the same per-class/term Google Sheet CSVs
+   used by the admin/student portals (CLASS_LINKS).
+   Reuses teacherDirectoryReady (built by loadTeacherDirectory()
+   in the Teacher Directory section above) as its data source, so
+   both sections always stay in sync with one CSV link.
+   ============================================================ */
+
+let currentTeacherLogin = null;   // { TeacherID, Name, Phone, Address, Email, classes:[{className,subjects}] }
+let teacherMyClasses     = [];    // flattened: [{ realClassName, levelLabel, subjects:[] }]
+let teacherActiveClass    = null; // currently drilled-into class entry
+let teacherActiveSubject  = '';   // currently drilled-into subject name
+
+/** Finds every real CLASS_LINKS key (e.g. "Primary 3A", "Primary 3B")
+    that belongs to a generic level name like "Primary 3". */
+function resolveClassArms(levelName) {
+  const norm = levelName.replace(/\s+/g, ' ').trim().toLowerCase();
+  return Object.keys(CLASS_LINKS)
+    .filter(k => {
+      const kn = k.replace(/\s+/g, ' ').trim().toLowerCase();
+      return kn === norm || kn.startsWith(norm + 'a') || kn.startsWith(norm + 'b') || kn.startsWith(norm);
+    })
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+async function teacherLogin() {
+  const idInput  = $('teacher-id-input');
+  const pwInput  = $('teacher-password-input');
+  const err      = $('teacher-login-error');
+  const btn      = $('teacher-login-btn');
+  const loader   = $('teacher-login-loading');
+
+  const teacherId = (idInput?.value || '').trim();
+  const password  = pwInput?.value || '';
+
+  if (err) err.style.display = 'none';
+
+  if (!teacherId || !password) {
+    if (err) { err.textContent = '❌ Please enter your Teacher ID and password.'; err.style.display = 'block'; }
+    return;
+  }
+  if (password !== CREDENTIALS.teacher.password) {
+    if (err) { err.textContent = '❌ Incorrect password.'; err.style.display = 'block'; }
+    return;
+  }
+
+  if (btn) btn.classList.add('btn-login-loading');
+  if (loader) loader.style.display = 'flex';
+
+  try {
+    if (!teacherDirLoadedOnce) await loadTeacherDirectory();
+    const match = teacherDirectoryReady.find(t =>
+      t.TeacherID.trim().toLowerCase() === teacherId.toLowerCase()
+    );
+    if (!match) {
+      if (err) { err.textContent = '❌ Teacher ID not found. Please check and try again.'; err.style.display = 'block'; }
+      return;
+    }
+    currentTeacherLogin = match;
+    renderTeacherDashboard();
+    showScreen('screen-teacher-dash');
+    showToast(`✅ Welcome, ${match.Name}!`);
+  } catch (e) {
+    console.error(e);
+    if (err) { err.textContent = '❌ Could not verify Teacher ID. Check your connection.'; err.style.display = 'block'; }
+  } finally {
+    if (btn) btn.classList.remove('btn-login-loading');
+    if (loader) loader.style.display = 'none';
+  }
+}
+
+function teacherLogout() {
+  currentTeacherLogin  = null;
+  teacherMyClasses     = [];
+  teacherActiveClass   = null;
+  teacherActiveSubject = '';
+  const idInput = $('teacher-id-input');
+  const pwInput = $('teacher-password-input');
+  if (idInput) idInput.value = '';
+  if (pwInput) pwInput.value = '';
+  showScreen('screen-portal');
+  showToast('👋 Signed out.');
+}
+
+function toggleTeacherSidebar() {
+  const sidebar = $('teacher-sidebar');
+  const overlay = $('teacher-sidebar-overlay');
+  if (!sidebar) return;
+  const isOpen = sidebar.classList.toggle('open');
+  if (overlay) overlay.classList.toggle('show', isOpen);
+}
+
+function switchTeacherTab(tabId) {
+  document.querySelectorAll('.t-tab-panel').forEach(p => p.classList.remove('active'));
+  const panel = $(tabId);
+  if (panel) panel.classList.add('active');
+}
+
+function setTeacherSbActive(el) {
+  document.querySelectorAll('#teacher-sidebar .ad-sb-item').forEach(b => b.classList.remove('ad-active'));
+  if (el) el.classList.add('ad-active');
+}
+
+function setTeacherSbActiveByTab(tabId) {
+  document.querySelectorAll('#teacher-sidebar .ad-sb-item').forEach(b => {
+    b.classList.toggle('ad-active', (b.getAttribute('onclick') || '').includes(tabId));
+  });
+}
+
+/** Populates the whole Teacher Dashboard (hero, stats, profile, My Classes data)
+    from currentTeacherLogin. Call right after a successful teacherLogin(). */
+function renderTeacherDashboard() {
+  const t = currentTeacherLogin;
+  if (!t) return;
+
+  const initials = (t.Name || 'T').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'T';
+
+  // Sidebar + topbar identity
+  ['teacherSbAvatar','teacherTopbarAvatar','teacherHeroAvatar','teacherProfileAvatar'].forEach(id => {
+    const el = $(id);
+    if (el) el.textContent = initials;
+  });
+  const sbName = $('teacherSbName'); if (sbName) sbName.textContent = t.Name || 'Teacher';
+
+  // Hero welcome
+  const wName = $('teacherWelcomeName'); if (wName) wName.textContent = `Welcome, ${t.Name}!`;
+  const wSub  = $('teacherWelcomeSub');  if (wSub)  wSub.textContent  = 'Pariya Central Primary — Teacher Portal';
+  const idBadge = $('teacherHeroIdBadge'); if (idBadge) idBadge.textContent = `ID: ${t.TeacherID}`;
+
+  // Flatten classes into real class-arms (e.g. Primary 3 → Primary 3A, Primary 3B)
+  teacherMyClasses = [];
+  (t.classes || []).forEach(c => {
+    const arms = resolveClassArms(c.className);
+    if (!arms.length) {
+      teacherMyClasses.push({ realClassName: c.className, levelLabel: c.className, subjects: c.subjects });
+    } else {
+      arms.forEach(realName => {
+        teacherMyClasses.push({ realClassName: realName, levelLabel: c.className, subjects: c.subjects });
+      });
+    }
+  });
+
+  // Stat cards
+  const totalSubjects = new Set();
+  (t.classes || []).forEach(c => c.subjects.forEach(s => totalSubjects.add(s.toLowerCase())));
+  const statClasses  = $('teacherStatClasses');  if (statClasses)  statClasses.textContent  = (t.classes || []).length;
+  const statSubjects = $('teacherStatSubjects'); if (statSubjects) statSubjects.textContent = totalSubjects.size;
+
+  // Dashboard summary (classes & subjects badges)
+  const summary = $('teacherDashboardSummary');
+  if (summary) {
+    summary.innerHTML = (t.classes && t.classes.length)
+      ? t.classes.map(c => `
+          <div class="t-class-taught-block">
+            <span class="badge-tag blue t-class-taught-label">${escapeHtml(c.className)}</span>
+            ${c.subjects.map(s => `<span class="badge-tag">${escapeHtml(s)}</span>`).join(' ')}
+          </div>`).join('')
+      : '<p class="t-empty-note">No classes assigned yet. Contact the school admin.</p>';
+  }
+
+  // About Me tab
+  const pName = $('teacherProfileName');   if (pName) pName.textContent = t.Name || '—';
+  const pId   = $('teacherProfileId');     if (pId)   pId.textContent   = `Teacher ID: ${t.TeacherID}`;
+  const pPhone= $('teacherProfilePhone');  if (pPhone) pPhone.textContent = t.Phone || '—';
+  const pEmail= $('teacherProfileEmail');  if (pEmail) pEmail.textContent = t.Email || '—';
+  const pAddr = $('teacherProfileAddress');if (pAddr) pAddr.textContent = t.Address || '—';
+  const pClasses = $('teacherProfileClasses');
+  if (pClasses) pClasses.innerHTML = summary ? summary.innerHTML : '';
+
+  // Reset My Classes drill-down to step 1
+  teacherResetMyClassesView();
+  renderTeacherClassesGrid();
+
+  // Default to Dashboard tab + sidebar state
+  switchTeacherTab('t-tab-dashboard');
+  setTeacherSbActiveByTab('t-tab-dashboard');
+}
+
+function teacherResetMyClassesView() {
+  teacherActiveClass = null;
+  teacherActiveSubject = '';
+  const grid  = $('teacherClassesGridWrap');
+  const subs  = $('teacherSubjectsWrap');
+  const term  = $('teacherTermWrap');
+  if (grid) grid.style.display = '';
+  if (subs) subs.style.display = 'none';
+  if (term) term.style.display = 'none';
+}
+
+function renderTeacherClassesGrid() {
+  const grid = $('teacherClassesGrid');
+  if (!grid) return;
+  if (!teacherMyClasses.length) {
+    grid.innerHTML = '<p class="t-empty-note" style="grid-column:1/-1;">No classes assigned yet. Contact the school admin.</p>';
+    return;
+  }
+  grid.innerHTML = teacherMyClasses.map((c, i) => `
+    <div class="class-card cat-primary" onclick="openTeacherClassSubjects(${i})">
+      <div class="class-card-badge badge-primary">${escapeHtml(c.levelLabel)}</div>
+      <div class="class-card-icon">📚</div>
+      <div class="class-card-name">${escapeHtml(c.realClassName)}</div>
+      <div class="class-card-sub">${c.subjects.length} subject${c.subjects.length === 1 ? '' : 's'} you teach</div>
+    </div>`).join('');
+}
+
+function openTeacherClassSubjects(index) {
+  const entry = teacherMyClasses[index];
+  if (!entry) return;
+  teacherActiveClass = entry;
+
+  $('teacherClassesGridWrap').style.display = 'none';
+  $('teacherTermWrap').style.display = 'none';
+  $('teacherSubjectsWrap').style.display = '';
+  $('teacherSubjectsClassLabel').textContent = entry.realClassName;
+
+  const grid = $('teacherSubjectsGrid');
+  grid.innerHTML = entry.subjects.map(sub => `
+    <div class="t-subject-card" onclick="openTeacherSubjectTerm('${sub.replace(/'/g, "\\'")}')">
+      <div class="t-subject-card-icon">📖</div>
+      <div class="t-subject-card-name">${escapeHtml(sub)}</div>
+    </div>`).join('');
+}
+
+function openTeacherSubjectTerm(subject) {
+  if (!teacherActiveClass) return;
+  teacherActiveSubject = subject;
+
+  $('teacherSubjectsWrap').style.display = 'none';
+  $('teacherTermWrap').style.display = '';
+  $('teacherTermClassCrumb').textContent = teacherActiveClass.realClassName;
+  $('teacherTermSubjectLabel').textContent = subject;
+  $('teacherScoresTableWrap').innerHTML = '';
+  document.querySelectorAll('#teacherTermWrap .btn-term-admin').forEach(b => b.classList.remove('selected'));
+}
+
+function teacherBackToClasses() {
+  $('teacherSubjectsWrap').style.display = 'none';
+  $('teacherTermWrap').style.display = 'none';
+  $('teacherClassesGridWrap').style.display = '';
+}
+
+function teacherBackToSubjects() {
+  $('teacherTermWrap').style.display = 'none';
+  $('teacherSubjectsWrap').style.display = '';
+}
+
+/** Fetches the chosen term's class CSV and renders a table of every
+    student's Name + this subject's CA1 / CA2 / Exams / Total. */
+async function teacherLoadSubjectScores(term, btnEl) {
+  if (!teacherActiveClass || !teacherActiveSubject) return;
+  document.querySelectorAll('#teacherTermWrap .btn-term-admin').forEach(b => b.classList.remove('selected'));
+  if (btnEl) btnEl.classList.add('selected');
+
+  const wrap   = $('teacherScoresTableWrap');
+  const loader = $('teacherScoresLoading');
+  const url = getTermUrl(teacherActiveClass.realClassName, term);
+
+  if (!url) {
+    wrap.innerHTML = `<p class="t-empty-note">No data has been uploaded for ${escapeHtml(teacherActiveClass.realClassName)} — ${escapeHtml(term)} yet.</p>`;
+    return;
+  }
+
+  if (loader) loader.style.display = 'flex';
+  wrap.innerHTML = '';
+  try {
+    const csv = await fetchCSV(url);
+    const records = parseCSV(csv);
+
+    // Case/spacing-insensitive header lookup (same technique used in renderCards)
+    const normalizeHeader = h => h.replace(/\s+/g, ' ').trim().toLowerCase();
+    const headerLookup = {};
+    if (records.length) {
+      Object.keys(records[0]).forEach(h => { headerLookup[normalizeHeader(h)] = h; });
+    }
+    const getVal = (stu, suffix) => {
+      const actual = headerLookup[normalizeHeader(`${teacherActiveSubject}_${suffix}`)];
+      return actual ? (parseFloat(stu[actual]) || 0) : null;
+    };
+
+    const hasSubjectColumns = ['CA1', 'CA2', 'Exams'].some(suf =>
+      headerLookup[normalizeHeader(`${teacherActiveSubject}_${suf}`)]
+    );
+
+    let noteHtml = '';
+    if (!records.length) {
+      noteHtml = `<p class="t-empty-note">No student records found for ${escapeHtml(term)} yet — showing an empty table.</p>`;
+    } else if (!hasSubjectColumns) {
+      noteHtml = `<p class="t-empty-note">No "${escapeHtml(teacherActiveSubject)}" scores have been recorded yet for this class's ${escapeHtml(term)} sheet.</p>`;
+    }
+
+    // Keep students in the same order as the Google Sheet (no alphabetizing)
+    const sorted = records;
+    const fmt = v => (v === null || v === undefined || isNaN(v)) ? '—' : v;
+    const rows = sorted.map((s, i) => {
+      const ca1 = getVal(s, 'CA1'), ca2 = getVal(s, 'CA2'), exam = getVal(s, 'Exams');
+      const total = (ca1 === null && ca2 === null && exam === null)
+        ? null
+        : +((ca1 || 0) + (ca2 || 0) + (exam || 0)).toFixed(2);
+      return `
+        <tr>
+          <td style="text-align:center;font-weight:700;">${i + 1}</td>
+          <td style="font-weight:800;">${escapeHtml(s['Name'] || '—')}</td>
+          <td>${escapeHtml(s['Admission No'] || '—')}</td>
+          <td style="text-align:center;">${fmt(ca1)}</td>
+          <td style="text-align:center;">${fmt(ca2)}</td>
+          <td style="text-align:center;">${fmt(exam)}</td>
+          <td style="text-align:center;font-weight:900;color:var(--ad-indigo);">${fmt(total)}</td>
+        </tr>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      ${noteHtml}
+      <table class="student-list-table">
+        <thead>
+          <tr>
+            <th style="text-align:center;">#</th>
+            <th>Name</th>
+            <th>Admission No</th>
+            <th style="text-align:center;">CA1</th>
+            <th style="text-align:center;">CA2</th>
+            <th style="text-align:center;">Exams</th>
+            <th style="text-align:center;">Total</th>
+          </tr>
+        </thead>
+        <tbody>${rows || `<tr><td colspan="7" style="text-align:center;color:var(--dash-muted);">No students found</td></tr>`}</tbody>
+      </table>`;
+  } catch (e) {
+    console.error(e);
+    wrap.innerHTML = '<p class="t-empty-note">❌ Could not load scores. Check your connection.</p>';
+  } finally {
+    if (loader) loader.style.display = 'none';
+  }
+}
+/* END CUSTOM EDIT SECTION — Teacher Portal (Login + Dashboard) */
+
+/* ============================================================
    START CUSTOM EDIT SECTION — Download Teachers PDF
    Purpose: Export current section's teacher list as a
    letter-headed A4 PDF with school branding.
@@ -7949,11 +9581,228 @@ function buildTeacherCertHTML(opts) {
   </div>`;
 }
 
-/* Download a cert element as landscape PDF */
-async function downloadCertPDF(certEl, filename) {
+/* ============================================================
+   TESTIMONIAL CERTIFICATE (Primary 6 graduating students)
+   ============================================================ */
+
+/* Work out the From-Year / To-Year / issue date for a testimonial.
+   ── LOGIC ──
+   toYear   = current year   (the year the student is completing/leaving)
+   fromYear = toYear − 6     (Primary school is a 6-year programme)
+   todayFull  = today's full date (e.g. "6 July 2026")
+   dateShort  = today's date as DD/MM/YYYY, shown inside the stamp */
+function computeTestimonialDates() {
+  const now = new Date();
+  const toYear   = now.getFullYear();
+  const fromYear = toYear - 6;
+  const todayFull  = now.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const dd = String(now.getDate()).padStart(2,'0');
+  const mm = String(now.getMonth()+1).padStart(2,'0');
+  const dateShort = `${dd}/${mm}/${toYear}`;
+  return { fromYear, toYear, todayFull, dateShort };
+}
+
+/* Generate a scalloped red wax-seal SVG (inline markup, not a background image,
+   so it rasterizes reliably when html2canvas captures the certificate for PDF). */
+function generateSealSVG(color) {
+  color = color || '#C0272D';
+  const bumps = 20, rOuter = 46, rInner = 40, cx = 50, cy = 50;
+  const pts = [];
+  for (let i = 0; i < bumps * 2; i++) {
+    const r = (i % 2 === 0) ? rOuter : rInner;
+    const angle = (Math.PI * 2 * i) / (bumps * 2) - Math.PI / 2;
+    pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+  }
+  return `<svg class="cert-testi-seal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="${pts.join(' ')}" fill="${color}"/>
+  </svg>`;
+}
+
+/* Lay text out letter-by-letter along the top arc of a circle (a robust,
+   html2canvas-safe alternative to SVG textPath) — used for the curved
+   school name inside the round official stamp. radius/fontSize in px. */
+function curvedStampText(text, radius, fontSize, color) {
+  radius = radius || 44; fontSize = fontSize || 8; color = color || '#2a4d9e';
+  const chars = (text || '').split('');
+  const totalArc = Math.min(150, chars.length * 13);
+  const start = -totalArc / 2;
+  const step  = chars.length > 1 ? totalArc / (chars.length - 1) : 0;
+  const spans = chars.map((ch, i) => {
+    const angle = start + step * i;
+    return `<span style="position:absolute;left:50%;top:50%;font-size:${fontSize}px;font-weight:800;color:${color};font-family:'Manrope',sans-serif;transform:translate(-50%,-50%) rotate(${angle.toFixed(2)}deg) translateY(-${radius}px);">${escapeHtml(ch)}</span>`;
+  }).join('');
+  return `<div class="cert-testi-stamp-curved-text">${spans}</div>`;
+}
+
+/* A small ring of 5-pointed stars along the bottom arc of the stamp's
+   inner dotted circle — matches the decorative stars on the school's
+   official paper stamp. */
+function curvedStampStars(count, radius, fontSize, color) {
+  count = count || 5; radius = radius || 40; fontSize = fontSize || 8; color = color || '#2a4d9e';
+  const totalArc = 90;
+  const start = 180 - totalArc / 2;
+  const step  = count > 1 ? totalArc / (count - 1) : 0;
+  const spans = [];
+  for (let i = 0; i < count; i++) {
+    const angle = start + step * i;
+    spans.push(`<span style="position:absolute;left:50%;top:50%;font-size:${fontSize}px;color:${color};transform:translate(-50%,-50%) rotate(${angle.toFixed(2)}deg) translateY(-${radius}px) rotate(180deg);">★</span>`);
+  }
+  return `<div class="cert-testi-stamp-stars">${spans.join('')}</div>`;
+}
+
+/* Build the testimonial certificate HTML for one graduating Primary 6 student.
+   Flat, front-facing digital-certificate design (no paper texture/shadow) —
+   navy Greek-key border, red blackletter "Testimonial" title, school stamp
+   with curved school-name text, red scalloped seal, Head Teacher's signature.
+   The student's own "Sign:" field is always left blank for them to sign. */
+function buildTestimonialCertHTML(opts) {
+  // opts: { _id, name, classArm, admissionNo, fromYear, toYear, todayFull, dateShort }
+  const name       = opts.name || 'Unnamed Student';
+  const firstName  = name.trim().split(/\s+/)[0] || name;
+  const fromYear   = opts.fromYear;
+  const toYear     = opts.toYear;
+  const dateShort  = opts.dateShort;
+  const schoolName = SCHOOL_CONFIG.name || 'THE SCHOOL';
+  return `
+  <div class="cert-portrait-wrapper">
+  <div class="cert-testimonial" id="cert-tst-${opts._id != null ? opts._id : 'x'}">
+    <div class="cert-gk-strip-top"></div>
+    <div class="cert-gk-strip-bottom"></div>
+    <div class="cert-gk-strip-left"></div>
+    <div class="cert-gk-strip-right"></div>
+    <div class="cert-gk-corner" style="top:0;left:0;"></div>
+    <div class="cert-gk-corner" style="top:0;right:0;"></div>
+    <div class="cert-gk-corner" style="bottom:0;left:0;"></div>
+    <div class="cert-gk-corner" style="bottom:0;right:0;"></div>
+    <div class="cert-testimonial-inner">
+      <div class="cert-testi-bracket tl"></div>
+      <div class="cert-testi-bracket tr"></div>
+      <div class="cert-testi-bracket bl"></div>
+      <div class="cert-testi-bracket br"></div>
+      <div class="cert-testi-passport-mark">
+        <div class="l1"></div><div class="l2"></div>
+        <div class="txt">PASSPORT</div>
+      </div>
+      <div class="cert-testi-header-row">
+        <div class="cert-testi-school-name">${escapeHtml(schoolName)}</div>
+        ${SCHOOL_CONFIG.address ? `<div class="cert-testi-school-sub">${escapeHtml(SCHOOL_CONFIG.address)}</div>` : ''}
+      </div>
+      <div class="cert-testi-title">Testimonial</div>
+      <div class="cert-testi-title-underline"></div>
+      <div class="cert-testi-whom">To whom it may Concern</div>
+      <div class="cert-testi-certify">This is to Certify that:</div>
+      <div class="cert-testi-name">${escapeHtml(name.toUpperCase())}</div>
+      ${opts.admissionNo ? `<div class="cert-testi-classarm">Admission No: ${escapeHtml(opts.admissionNo)}</div>` : ''}
+      <div class="cert-testi-line">Has Completed His/Her Primary School Education</div>
+      <div class="cert-testi-line">From the above mentioned School</div>
+      <div class="cert-testi-yearrow">From the year: <b>${fromYear}</b> &nbsp;&nbsp; To: <b>${toYear}</b></div>
+      <div class="cert-testi-conduct">And His/Her conduct was: <b>GOOD</b> during His/Her stay<br>in the School.</div>
+      <div class="cert-testi-namesign-row">
+        <div>Name:<span class="field-line">${escapeHtml(firstName.toUpperCase())}</span></div>
+        <div>Sign:<span class="field-line">&nbsp;</span></div>
+      </div>
+      <div class="cert-testi-seals-row">
+        <div class="cert-testi-stamp-block">
+          <div class="cert-testi-stamp-blank"></div>
+          <div class="cert-testi-sig-line"></div>
+          <div class="cert-testi-stamp-label">STAMP</div>
+        </div>
+        <div style="text-align:center;">
+          ${generateSealSVG()}
+        </div>
+        <div class="cert-testi-sig-block">
+          <img class="cert-testi-sig-img" src="${SCHOOL_CONFIG.headmasterSig}" alt="Head Teacher Sig" onerror="this.style.display='none'">
+          <div class="cert-testi-sig-line"></div>
+          <div class="cert-testi-sig-title">HEADTEACHERS SIGN</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* Generate testimonial certificates automatically for every Primary 6 student
+   found across all Primary 6 arms (6A, 6B, 6C… — whatever exists in CLASS_LINKS). */
+async function generateTestimonialCertificates() {
+  const previewEl = $('testimonial-certs-preview');
+  if (!previewEl) return;
+  previewEl.innerHTML = '<div style="font-size:13px;color:var(--dash-muted);font-weight:700;padding:12px;">⏳ Loading Primary 6 students…</div>';
+
+  const p6Classes = Object.keys(CLASS_LINKS).filter(k => /^Primary\s*6/i.test(k));
+  if (!p6Classes.length) {
+    previewEl.innerHTML = '<div style="font-size:13px;color:#B3401F;font-weight:700;padding:12px;">⚠️ No Primary 6 class arms found in CLASS_LINKS.</div>';
+    return;
+  }
+
+  let allStudents = [];
+  for (const cls of p6Classes) {
+    const url = getTermUrl(cls, 'Third Term') || getTermUrl(cls, 'Second Term') || getTermUrl(cls, 'First Term');
+    if (!url) continue;
+    try {
+      const csv  = await fetchCSV(url);
+      const recs = parseCSV(csv);
+      recs.forEach(r => { r.__classArm = cls; });
+      allStudents = allStudents.concat(recs);
+    } catch (e) {
+      console.error('Testimonial fetch failed for', cls, e);
+    }
+  }
+
+  if (!allStudents.length) {
+    previewEl.innerHTML = '<div style="font-size:13px;color:#B3401F;font-weight:700;padding:12px;">⚠️ No student records found for Primary 6. Make sure the Primary 6 CSV links are connected and published.</div>';
+    return;
+  }
+
+  const { fromYear, toYear, todayFull, dateShort } = computeTestimonialDates();
+  previewEl.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--dash-muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em;">🎓 ${allStudents.length} Primary 6 Graduating Student(s) Found</div>`;
+
+  allStudents.forEach((stu, i) => {
+    const name = stu['Name'] || 'Unnamed Student';
+    const admissionNo = stu['Admission No'] || '';
+    const container = document.createElement('div');
+    container.style.marginBottom = '30px';
+    container.innerHTML =
+      buildTestimonialCertHTML({
+        _id: i,
+        name,
+        classArm: stu.__classArm,
+        admissionNo,
+        fromYear, toYear, todayFull, dateShort
+      }) +
+      `<div style="margin-top:8px;text-align:center;">
+        <button class="btn-export-pdf" style="margin-bottom:0;padding:8px 16px;font-size:12px;background:linear-gradient(135deg,#6B2E3B,#4A2530);"
+          onclick="downloadCertPDF(document.getElementById('cert-tst-${i}'), 'Testimonial_${name.replace(/\\s/g,'_')}.pdf', 'portrait')">
+          📄 Download Testimonial
+        </button>
+      </div>`;
+    previewEl.appendChild(container);
+  });
+}
+
+/* Wait for every <img> inside a node to finish loading (or fail) before we
+   rasterize it with html2canvas. Remote images (PostImage logo/signature
+   links etc.) load asynchronously — capturing before they resolve is what
+   was causing certificates to export blank or fail to download at all. */
+function waitForImages(root) {
+  const imgs = Array.from(root.querySelectorAll('img'));
+  if (!imgs.length) return Promise.resolve();
+  return Promise.all(imgs.map(img => {
+    if (img.complete) return Promise.resolve();
+    return new Promise(resolve => {
+      img.addEventListener('load',  resolve, { once:true });
+      img.addEventListener('error', resolve, { once:true });
+    });
+  }));
+}
+
+/* Download a cert element as a PDF. Pass orientation:'portrait' for the
+   testimonial certificate; all other certs default to 'landscape'. */
+async function downloadCertPDF(certEl, filename, orientation) {
   if (!certEl) return;
+  orientation = orientation || 'landscape';
   showToast('⏳ Generating PDF…');
   try {
+    await waitForImages(certEl);
     const opt = {
       margin:      [6,6,6,6],
       filename,
@@ -7967,13 +9816,80 @@ async function downloadCertPDF(certEl, filename) {
         scrollX:         0,
         scrollY:         0,
       },
-      jsPDF: { unit:'mm', format:'a4', orientation:'landscape' }
+      jsPDF: { unit:'mm', format:'a4', orientation }
     };
     await html2pdf().set(opt).from(certEl).save();
     showToast('✅ Certificate downloaded!');
   } catch(e) {
     console.error(e);
     showToast('❌ PDF failed. Try again.', 'error');
+  }
+}
+
+/* Download every generated testimonial certificate as one combined,
+   multi-page PDF (one certificate per page). */
+async function downloadAllTestimonials() {
+  const certs = document.querySelectorAll('#testimonial-certs-preview .cert-testimonial');
+  if (!certs.length) {
+    showToast('⚠️ No testimonials to download. Click "Generate Testimonial Certificates" first.', 'error');
+    return;
+  }
+  showToast(`⏳ Preparing ${certs.length} testimonial(s)…`);
+  try {
+    await Promise.all(Array.from(certs).map(waitForImages));
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const margin = 6, pageW = 210, pageH = 297;
+    const cW = pageW - margin * 2, cH = pageH - margin * 2;
+
+    for (let i = 0; i < certs.length; i++) {
+      const canvas = await html2canvas(certs[i], {
+        scale: 2, useCORS: true, allowTaint: true, logging: false,
+        backgroundColor: '#ffffff'
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      const ratio = Math.min(cW / (canvas.width / 3.78), cH / (canvas.height / 3.78));
+      const drawW = (canvas.width / 3.78) * ratio;
+      const drawH = (canvas.height / 3.78) * ratio;
+      if (i > 0) doc.addPage();
+      doc.addImage(imgData, 'JPEG', margin + (cW - drawW) / 2, margin + (cH - drawH) / 2, drawW, drawH);
+    }
+    doc.save('Pariya_Primary_All_Testimonials.pdf');
+    showToast('✅ All testimonials downloaded!');
+  } catch (err) {
+    console.error('downloadAllTestimonials failed:', err);
+    showToast('❌ Bulk download failed. Try downloading them individually instead.', 'error');
+  }
+}
+
+/* Print every generated testimonial certificate — one certificate per
+   printed page — using the shared #printContainer print pipeline. */
+async function printAllTestimonials() {
+  const wrappers = document.querySelectorAll('#testimonial-certs-preview .cert-portrait-wrapper');
+  if (!wrappers.length) {
+    showToast('⚠️ No testimonials to print. Click "Generate Testimonial Certificates" first.', 'error');
+    return;
+  }
+  showToast('⏳ Preparing print view…');
+  try {
+    await Promise.all(Array.from(wrappers).map(waitForImages));
+    const pc = $('printContainer');
+    pc.innerHTML = '';
+    wrappers.forEach(w => {
+      const clone = w.cloneNode(true);
+      clone.classList.add('cert-print-page');
+      pc.appendChild(clone);
+    });
+    setTimeout(() => {
+      try { window.print(); }
+      catch (err) {
+        console.error('window.print() failed:', err);
+        showToast('❌ Could not open the print dialog.', 'error');
+      }
+    }, 500);
+  } catch (err) {
+    console.error('printAllTestimonials failed:', err);
+    showToast('❌ Could not prepare the print view. See console for details.', 'error');
   }
 }
 
@@ -8072,6 +9988,11 @@ window.generateBestStudentCertificates = generateBestStudentCertificates;
 window.generateCustomStudentCert       = generateCustomStudentCert;
 window.generateTeacherCert             = generateTeacherCert;
 window.downloadCertPDF                 = downloadCertPDF;
+window.generateTestimonialCertificates = generateTestimonialCertificates;
+window.buildTestimonialCertHTML        = buildTestimonialCertHTML;
+window.computeTestimonialDates         = computeTestimonialDates;
+window.downloadAllTestimonials         = downloadAllTestimonials;
+window.printAllTestimonials            = printAllTestimonials;
 
 /* ============================================================
    TERM PIN LOCK SYSTEM — Student Dashboard
@@ -8237,7 +10158,7 @@ function catRenderHome() {
   let totalClasses = 0, totalDone = 0, totalAll = 0;
 
   const groups = {
-    '📚 Primary':          ['Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6'],
+    '📚 Primary':          Object.keys(CLASS_LINKS),
   };
 
   for (const [groupName, classNames] of Object.entries(groups)) {
@@ -8354,7 +10275,7 @@ function catCopySingleClassReport(className) {
    CA TRACKER — Section 2: CA & Exams Management Dashboard
    ============================================================ */
 const CA2_SCHOOL_GROUPS = {
-  'nursery-primary': ['Primary 1','Primary 2','Primary 3','Primary 4','Primary 5','Primary 6']
+  'nursery-primary': Object.keys(CLASS_LINKS)
 };
 
 let ca2ActiveTerm   = 'first';
