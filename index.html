@@ -3283,6 +3283,22 @@ canvas.pa-chart {
               <button class="btn-export-pdf" style="background:linear-gradient(135deg,#1F5B3A,#173F29);" onclick="downloadAllTestimonials()">📥 Download All (One PDF)</button>
               <button class="btn-export-pdf" style="background:linear-gradient(135deg,#1E3A5F,#142642);" onclick="printAllTestimonials()">🖨️ Print All</button>
             </div>
+
+            <div style="border-top:1px solid var(--dash-border);margin:22px 0 18px;"></div>
+
+            <div class="section-heading">🖊️ Manual Testimonial Generator (Upload CSV)</div>
+            <p style="font-size:12px;color:var(--dash-muted);font-weight:600;margin-bottom:16px;max-width:560px;">
+              For a school without Google Sheets set up — upload a student list CSV, type in the school name/address, and upload the Head Teacher's signature image directly. Nothing here is saved to <code>SCHOOL_CONFIG</code>; it only applies to the certificates generated below.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:10px;max-width:480px;margin-bottom:16px;">
+              <div><label class="form-label">School Name</label><input id="manual-testi-school-name" class="form-input" type="text" placeholder="e.g. Government Primary School, Kaduna"></div>
+              <div><label class="form-label">School Address</label><input id="manual-testi-school-address" class="form-input" type="text" placeholder="e.g. No. 5 Ahmadu Bello Way, Kaduna"></div>
+              <div><label class="form-label">Head Teacher Signature (image)</label><input id="manual-testi-sig-file" class="form-input" type="file" accept="image/*"></div>
+              <div><label class="form-label">Student List CSV File</label><input id="manual-testi-csv-file" class="form-input" type="file" accept=".csv,text/csv"></div>
+              <p style="font-size:11px;color:var(--dash-muted);font-weight:600;margin:0;">CSV needs at least a <code>Name</code> column. An <code>Admission No</code> column (or similar — Adm No, Registration Number, etc.) is optional and will be shown on the certificate if present.</p>
+              <button class="btn-export-pdf" style="margin-bottom:0;background:linear-gradient(135deg,#6B2E3B,#4A2530);" onclick="generateTestimonialsFromCSV()">🖊️ Generate From CSV</button>
+            </div>
+
             <div id="testimonial-certs-preview" style="margin-top:16px;"></div>
           </div>
         </div>
@@ -9656,13 +9672,17 @@ function curvedStampStars(count, radius, fontSize, color) {
    with curved school-name text, red scalloped seal, Head Teacher's signature.
    The student's own "Sign:" field is always left blank for them to sign. */
 function buildTestimonialCertHTML(opts) {
-  // opts: { _id, name, classArm, admissionNo, fromYear, toYear, todayFull, dateShort }
+  // opts: { _id, name, classArm, admissionNo, fromYear, toYear, todayFull, dateShort,
+  //         schoolName (optional override), schoolAddress (optional override),
+  //         headteacherSig (optional override) }
   const name       = opts.name || 'Unnamed Student';
   const firstName  = name.trim().split(/\s+/)[0] || name;
   const fromYear   = opts.fromYear;
   const toYear     = opts.toYear;
   const dateShort  = opts.dateShort;
-  const schoolName = SCHOOL_CONFIG.name || 'THE SCHOOL';
+  const schoolName    = opts.schoolName    || SCHOOL_CONFIG.name    || 'THE SCHOOL';
+  const schoolAddress = opts.schoolAddress || SCHOOL_CONFIG.address || '';
+  const headteacherSig = opts.headteacherSig || SCHOOL_CONFIG.headmasterSig || '';
   return `
   <div class="cert-portrait-wrapper">
   <div class="cert-testimonial" id="cert-tst-${opts._id != null ? opts._id : 'x'}">
@@ -9685,7 +9705,7 @@ function buildTestimonialCertHTML(opts) {
       </div>
       <div class="cert-testi-header-row">
         <div class="cert-testi-school-name">${escapeHtml(schoolName)}</div>
-        ${SCHOOL_CONFIG.address ? `<div class="cert-testi-school-sub">${escapeHtml(SCHOOL_CONFIG.address)}</div>` : ''}
+        ${schoolAddress ? `<div class="cert-testi-school-sub">${escapeHtml(schoolAddress)}</div>` : ''}
       </div>
       <div class="cert-testi-title">Testimonial</div>
       <div class="cert-testi-title-underline"></div>
@@ -9711,7 +9731,7 @@ function buildTestimonialCertHTML(opts) {
           ${generateSealSVG()}
         </div>
         <div class="cert-testi-sig-block">
-          <img class="cert-testi-sig-img" src="${SCHOOL_CONFIG.headmasterSig}" alt="Head Teacher Sig" onerror="this.style.display='none'">
+          <img class="cert-testi-sig-img" src="${headteacherSig}" alt="Head Teacher Sig" onerror="this.style.display='none'">
           <div class="cert-testi-sig-line"></div>
           <div class="cert-testi-sig-title">HEADTEACHERS SIGN</div>
         </div>
@@ -9777,6 +9797,140 @@ async function generateTestimonialCertificates() {
       </div>`;
     previewEl.appendChild(container);
   });
+}
+
+/* ============================================================
+   MANUAL TESTIMONIAL GENERATOR (Upload CSV)
+   Purpose: Let a school with no Google Sheets set up still
+   generate testimonials — by uploading a plain student-list CSV,
+   typing the school name/address directly, and uploading the
+   Head Teacher's signature image as a file. None of this touches
+   SCHOOL_CONFIG; it only applies to the certificates built here.
+   ============================================================ */
+
+/* Read a File object as plain text (used for the CSV upload). */
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsText(file);
+  });
+}
+
+/* Read a File object as a base64 data URL (used for the signature image
+   upload, so it works instantly with no external hosting required). */
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload  = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Parse a plain student-list CSV (NOT the full report-card CSV format —
+   this only needs a Name column, plus an optional Admission No column).
+   Handles quoted commas, and recognises several common header spellings
+   so it works with CSVs exported from different school systems. */
+function parseStudentListCSV(csv) {
+  const lines = csv.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length < 2) return [];
+
+  const rawHeaders = parseCSVLineQuoted(lines[0]);
+  const norm = s => (s || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+  const nameVariants = ['name', 'studentname', 'fullname', 'pupilname', 'learnername'];
+  const admVariants  = ['admissionno', 'admissionnumber', 'admno', 'admnumber',
+                         'regno', 'registrationno', 'registrationnumber'];
+
+  let nameHeader = null, admHeader = null;
+  rawHeaders.forEach(h => {
+    const n = norm(h);
+    if (!nameHeader && nameVariants.includes(n)) nameHeader = h;
+    if (!admHeader  && admVariants.includes(n))  admHeader  = h;
+  });
+  // Fallback: no exact match — use the first header that merely contains
+  // "name" / "adm" / "reg", so slightly different spellings still work.
+  if (!nameHeader) nameHeader = rawHeaders.find(h => norm(h).includes('name')) || rawHeaders[0];
+  if (!admHeader)  admHeader  = rawHeaders.find(h => norm(h).includes('adm') || norm(h).includes('reg'));
+
+  const records = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = parseCSVLineQuoted(lines[i]);
+    const obj = {};
+    rawHeaders.forEach((h, idx) => { obj[h] = (cols[idx] || '').trim(); });
+    const name = nameHeader ? obj[nameHeader] : '';
+    if (!name) continue;
+    records.push({ name, admissionNo: admHeader ? (obj[admHeader] || '') : '' });
+  }
+  return records;
+}
+
+/* Generate testimonial certificates from a manually uploaded CSV, with a
+   manually uploaded Head Teacher signature and manually typed school
+   name/address — for schools that don't have Google Sheets connected. */
+async function generateTestimonialsFromCSV() {
+  const previewEl     = $('testimonial-certs-preview');
+  const csvFileInput  = $('manual-testi-csv-file');
+  const sigFileInput  = $('manual-testi-sig-file');
+  const schoolNameEl  = $('manual-testi-school-name');
+  const schoolAddrEl  = $('manual-testi-school-address');
+  if (!previewEl) return;
+
+  const csvFile = csvFileInput && csvFileInput.files[0];
+  if (!csvFile) {
+    showToast('⚠️ Please choose a student list CSV file first.', 'error');
+    return;
+  }
+
+  previewEl.innerHTML = '<div style="font-size:13px;color:var(--dash-muted);font-weight:700;padding:12px;">⏳ Reading CSV file…</div>';
+
+  try {
+    const csvText  = await readFileAsText(csvFile);
+    const students = parseStudentListCSV(csvText);
+
+    if (!students.length) {
+      previewEl.innerHTML = '<div style="font-size:13px;color:#B3401F;font-weight:700;padding:12px;">⚠️ No usable student rows found. Make sure the CSV has at least a "Name" column with data.</div>';
+      return;
+    }
+
+    // Optional signature image upload — falls back to SCHOOL_CONFIG.headmasterSig if not provided.
+    const sigFile = sigFileInput && sigFileInput.files[0];
+    const headteacherSig = sigFile ? await readFileAsDataURL(sigFile) : '';
+
+    // Manually typed school name/address — falls back to SCHOOL_CONFIG if left blank.
+    const schoolName    = (schoolNameEl && schoolNameEl.value.trim()) || '';
+    const schoolAddress  = (schoolAddrEl && schoolAddrEl.value.trim()) || '';
+
+    const { fromYear, toYear, todayFull, dateShort } = computeTestimonialDates();
+    previewEl.innerHTML = `<div style="font-size:12px;font-weight:800;color:var(--dash-muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em;">🖊️ ${students.length} Student(s) Loaded From CSV</div>`;
+
+    students.forEach((stu, i) => {
+      const container = document.createElement('div');
+      container.style.marginBottom = '30px';
+      container.innerHTML =
+        buildTestimonialCertHTML({
+          _id: `m-${i}`,
+          name: stu.name,
+          admissionNo: stu.admissionNo,
+          schoolName, schoolAddress, headteacherSig,
+          fromYear, toYear, todayFull, dateShort
+        }) +
+        `<div style="margin-top:8px;text-align:center;">
+          <button class="btn-export-pdf" style="margin-bottom:0;padding:8px 16px;font-size:12px;background:linear-gradient(135deg,#6B2E3B,#4A2530);"
+            onclick="downloadCertPDF(document.getElementById('cert-tst-m-${i}'), 'Testimonial_${stu.name.replace(/\\s/g,'_')}.pdf', 'portrait')">
+            📄 Download Testimonial
+          </button>
+        </div>`;
+      previewEl.appendChild(container);
+    });
+
+    showToast(`✅ ${students.length} testimonial(s) generated from CSV!`);
+  } catch (e) {
+    console.error('generateTestimonialsFromCSV failed:', e);
+    previewEl.innerHTML = '<div style="font-size:13px;color:#B3401F;font-weight:700;padding:12px;">❌ Could not read the CSV file. See console for details.</div>';
+  }
 }
 
 /* Wait for every <img> inside a node to finish loading (or fail) before we
@@ -9993,6 +10147,7 @@ window.buildTestimonialCertHTML        = buildTestimonialCertHTML;
 window.computeTestimonialDates         = computeTestimonialDates;
 window.downloadAllTestimonials         = downloadAllTestimonials;
 window.printAllTestimonials            = printAllTestimonials;
+window.generateTestimonialsFromCSV     = generateTestimonialsFromCSV;
 
 /* ============================================================
    TERM PIN LOCK SYSTEM — Student Dashboard
