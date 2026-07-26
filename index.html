@@ -2205,17 +2205,26 @@ canvas.pa-chart {
   position: relative; z-index: 1;
 }
 .cert-testi-yearrow {
-  font-size: 17px; font-weight: 700; color: #1c1c1c; margin: 16px 0 12px;
+  font-size: 17px; font-weight: 700; color: #1c1c1c; margin: 28px 0 20px;
   width: 100%; box-sizing: border-box; text-align: justify; text-align-last: justify;
   position: relative; z-index: 1;
 }
-.cert-testi-yearrow b { text-decoration: underline; text-underline-offset: 3px; color: #142e6e; font-family: 'Manrope',sans-serif; padding: 0 8px; }
+.cert-testi-yearrow b {
+  display: inline-block; min-width: 78px; text-align: center;
+  border-bottom: 1.5px solid #142e6e; text-decoration: none;
+  color: #142e6e; font-family: 'Manrope',sans-serif; padding: 0 6px 2px; margin: 0 4px;
+}
 .cert-testi-conduct {
-  font-size: 17px; font-weight: 700; margin: 4px 0 30px;
+  font-size: 17px; font-weight: 700; margin: 10px 0 6px;
   width: 100%; box-sizing: border-box; text-align: justify; text-align-last: justify;
   position: relative; z-index: 1;
 }
 .cert-testi-conduct b { text-decoration: underline; text-underline-offset: 3px; color: #142e6e; }
+.cert-testi-conduct-line2 {
+  font-size: 17px; font-weight: 700; color: #1c1c1c; margin: 0 0 28px;
+  width: 100%; box-sizing: border-box; text-align: center;
+  position: relative; z-index: 1;
+}
 .cert-testi-namesign-row {
   display: flex; justify-content: space-between; width: 100%; max-width: 480px;
   margin: 6px 0 auto; font-size: 17px; font-weight: 800; color: #1c1c1c;
@@ -5300,7 +5309,7 @@ function getAnnualRemark(grade) {
 
 /* Get the scoring mode (Primary school only) */
 function getScoringMode(category) {
-  return { s1:20, s2:20, s3:0, exam:60, total:100, isJssSs:false };
+  return { s1:15, s2:15, s3:0, exam:70, total:100, isJssSs:false };
 }
 
 /* Get CSS class name for a card based on school category */
@@ -9716,7 +9725,8 @@ function buildTestimonialCertHTML(opts) {
       <div class="cert-testi-line">Has Completed His/Her Primary School Education</div>
       <div class="cert-testi-line">From the above mentioned School</div>
       <div class="cert-testi-yearrow">From the year: <b>${fromYear}</b> &nbsp;&nbsp; To: <b>${toYear}</b></div>
-      <div class="cert-testi-conduct">And His/Her conduct was: <b>GOOD</b> during His/Her stay<br>in the School.</div>
+      <div class="cert-testi-conduct">And His/Her conduct was: <b>GOOD</b> during His/Her stay</div>
+      <div class="cert-testi-conduct-line2">in the School.</div>
       <div class="cert-testi-namesign-row">
         <div>Name:<span class="field-line">${escapeHtml(firstName.toUpperCase())}</span></div>
         <div>Sign:<span class="field-line">&nbsp;</span></div>
