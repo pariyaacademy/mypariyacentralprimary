@@ -6,8 +6,19 @@
 <title>Pariya Central Primary — Report Card System</title>
 
 <!-- ============================================================
-     PARIYA CENTRAL PRIMARY REPORT CARD SYSTEM  — Version 3.3
-     Changes in v3.3 (this version):
+     PARIYA CENTRAL PRIMARY REPORT CARD SYSTEM  — Version 3.4
+     Changes in v3.4 (this version):
+       • Removed the entire admin "School Fees" section (sidebar item,
+         tab, fee summary/collection tables, PDF exports, fee-override
+         tools) and its dedicated Admin PIN modal
+       • Removed the fee-payment block that prevented students from
+         viewing their report card — results now load with no
+         payment-status gate
+       • Student Term PIN lock is UNCHANGED — each term still requires
+         its 4-digit PIN before the result loads
+       • Term PINs changed: First Term = 2024, Second Term = 2025,
+         Third Term = 2026 (edit the TERM_PINS object to change again)
+     Changes in v3.3:
        • Term Summary box now shows on First & Second Term too, not just Third
        • First Term:  only 1st Avg shown; Ann. Avg/Grade/Position blank ("—")
        • Second Term: 1st + 2nd Avg shown; Ann. Avg/Grade/Position blank ("—")
@@ -311,15 +322,6 @@
 }
 .pay-checkbox-wrap input[type="checkbox"]:checked + label { color: var(--dash-accent); }
 
-/* ── Admin mark-paid buttons in fees table ── */
-.btn-mark-paid {
-  padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800;
-  cursor: pointer; transition: var(--transition); border: none;
-  background: var(--dash-green-soft); color: var(--dash-accent);
-}
-.btn-mark-paid:hover { background: var(--dash-green); color: #fff; }
-.btn-mark-paid.marked { background: rgba(179,64,31,0.15); color: #B3401F; }
-.btn-mark-paid.marked:hover { background: rgba(179,64,31,0.3); }
 
 /* ── Toast improvements ── */
 .toast {
@@ -995,17 +997,6 @@ body {
 .sd-attend-lbl { font-size: 12px; color: var(--sd-ink3); }
 .sd-attend-val { font-size: 13px; font-weight: 600; color: var(--sd-ink); }
 
-/* Fees */
-.sd-fee-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--sd-ivory2); }
-.sd-fee-row:last-child { border-bottom: none; }
-.sd-fee-lbl { font-size: 13px; color: var(--sd-ink2); font-weight: 500; }
-.sd-fee-sub { font-size: 11px; color: var(--sd-ink3); margin-top: 1px; }
-.sd-fee-amt { font-size: 13px; font-weight: 600; color: var(--sd-ink); }
-.sd-fee-bar { margin-top: 14px; }
-.sd-fee-bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--sd-ink3); margin-bottom: 5px; }
-.sd-fee-bar-track { height: 7px; border-radius: 999px; background: var(--sd-ivory2); overflow: hidden; }
-.sd-fee-bar-fill { height: 100%; border-radius: 999px; background: var(--sd-emerald); }
-
 /* Color utils */
 .sd-c-indigo { background: var(--sd-indigo-lt); color: var(--sd-indigo); }
 .sd-c-gold   { background: var(--sd-gold-lt);   color: var(--sd-gold); }
@@ -1544,92 +1535,10 @@ body {
 /* END CUSTOM EDIT SECTION — Admin Dashboard Extra Panels */
 
 /* ============================================================
-   START CUSTOM EDIT SECTION — Teachers & School Fees Styles
+   START CUSTOM EDIT SECTION — Teachers Styles
    ============================================================ */
 
-/* PIN Modal */
-.pin-modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.75);
-  z-index: 9999;
-  display: flex; align-items: center; justify-content: center;
-  animation: fadeIn 0.2s ease;
-}
-.pin-modal-overlay.hidden { display: none; }
-
-.pin-modal {
-  background: var(--dash-surface);
-  border: 1px solid var(--dash-border);
-  border-radius: var(--radius);
-  padding: 28px 24px 24px;
-  width: 100%; max-width: 360px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
-  position: relative;
-}
-.pin-modal::before {
-  content:''; position:absolute; top:0; left:0; right:0;
-  height:3px;
-  background: linear-gradient(90deg, var(--dash-green), var(--dash-accent));
-  border-radius: var(--radius) var(--radius) 0 0;
-}
-.pin-modal h3 {
-  font-size:16px; font-weight:900; color:var(--dash-text);
-  text-align:center; margin-bottom:6px;
-}
-.pin-modal p {
-  font-size:12px; color:var(--dash-muted); font-weight:600;
-  text-align:center; margin-bottom:18px;
-}
-.pin-dots {
-  display: flex; justify-content: center; gap: 10px; margin-bottom: 20px;
-}
-.pin-dot {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--dash-border);
-  transition: var(--transition);
-}
-.pin-dot.filled { background: var(--dash-accent); box-shadow: 0 0 8px var(--dash-green-glow); }
-
-.pin-keypad {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px;
-}
-.pin-key {
-  padding: 14px 0; background: var(--dash-card);
-  border: 1px solid var(--dash-border); border-radius: var(--radius-sm);
-  color: var(--dash-text); font-size: 18px; font-weight: 900;
-  cursor: pointer; transition: var(--transition); text-align: center;
-  font-family: var(--font-ui);
-}
-.pin-key:hover { background: var(--dash-green-soft); border-color: var(--dash-green); color: var(--dash-accent); }
-.pin-key.pin-del { font-size: 14px; color: var(--dash-muted); }
-.pin-key.pin-del:hover { color: var(--dash-danger); border-color: var(--dash-danger); }
-
-.pin-error {
-  background: rgba(179,64,31,0.12); border: 1px solid rgba(179,64,31,0.3);
-  border-radius: var(--radius-sm); color: #E8B4A0;
-  font-size: 13px; font-weight: 700; padding: 8px 12px;
-  text-align: center; display: none; margin-bottom: 10px;
-}
-.pin-error.show { display: block; animation: shakeX 0.4s ease; }
-
-@keyframes shakeX {
-  0%,100%{transform:translateX(0)}
-  20%{transform:translateX(-8px)}
-  40%{transform:translateX(8px)}
-  60%{transform:translateX(-6px)}
-  80%{transform:translateX(6px)}
-}
-
-.btn-pin-cancel {
-  width:100%; padding:10px;
-  background:transparent; border:1px solid var(--dash-border);
-  border-radius:var(--radius-sm); color:var(--dash-muted);
-  font-family:var(--font-ui); font-size:13px; font-weight:700;
-  cursor:pointer; transition:var(--transition);
-}
-.btn-pin-cancel:hover { color:var(--dash-danger); border-color:var(--dash-danger); }
-
-/* Section cards for Teachers / Fees sections */
+/* Section cards for Teachers section */
 .section-cards-grid {
   display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-bottom: 24px;
 }
@@ -1718,121 +1627,11 @@ body {
 .pay-badge.paid    { background: rgba(91,123,79,0.18); color: #7FA06B; }
 .pay-badge.unpaid  { background: rgba(179,64,31,0.15); color: #E8B4A0; }
 
-/* Fees summary table */
-.fees-summary-table {
-  width:100%; border-collapse:collapse; margin-bottom:16px;
-}
-.fees-summary-table th {
-  background:var(--dash-bg); color:var(--dash-muted);
-  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;
-  padding:8px 10px; border:1px solid var(--dash-border); text-align:left;
-}
-.fees-summary-table td {
-  border:1px solid var(--dash-border); padding:10px;
-  color:var(--dash-text); font-size:13px; font-weight:700;
-  background:var(--dash-surface);
-}
-.fees-summary-table tfoot td {
-  background: var(--dash-green-soft); color: var(--dash-accent);
-  font-size: 14px; font-weight: 900;
-}
-.fees-grand-total {
-  background: linear-gradient(135deg, var(--dash-green-soft), rgba(232,199,126,0.08));
-  border: 1px solid rgba(201,151,63,0.3);
-  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.fees-grand-label { font-size: 13px; font-weight: 900; color: var(--dash-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.fees-grand-value { font-size: 22px; font-weight: 900; color: var(--dash-accent); }
-
-/* Student fees table */
-.fees-student-table {
-  width:100%; border-collapse:collapse;
-}
-.fees-student-table th {
-  background:var(--dash-bg); color:var(--dash-muted);
-  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;
-  padding:8px 10px; border:1px solid var(--dash-border); text-align:left;
-}
-.fees-student-table td {
-  border:1px solid var(--dash-border); padding:9px 10px;
-  color:var(--dash-text); font-size:12px; font-weight:700;
-  background:var(--dash-surface);
-}
-.fees-student-table tbody tr:hover td { background: var(--dash-green-soft); }
-.fees-stats-row {
-  display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;
-}
-.fees-stat-card {
-  background:var(--dash-card); border:1px solid var(--dash-border);
-  border-radius:var(--radius-sm); padding:12px;
-}
-.fees-stat-label { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--dash-muted); }
-.fees-stat-value { font-size:18px; font-weight:900; color:var(--dash-accent); margin:3px 0; }
-.fees-stat-sub   { font-size:10px; color:var(--dash-muted); font-weight:600; }
-
-/* Blocked fees screen */
-.fees-blocked-card {
-  max-width: 420px; width:100%;
-  background: var(--dash-surface);
-  border: 1px solid rgba(179,64,31,0.4);
-  border-radius: var(--radius); padding: 28px 24px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-  text-align: center;
-}
-.fees-blocked-card::before {
-  content:''; display:block;
-  font-size:48px; margin-bottom:12px;
-}
-.fees-blocked-icon { font-size:48px; margin-bottom:12px; }
-.fees-blocked-title { font-size:18px; font-weight:900; color:#B3401F; margin-bottom:8px; }
-.fees-blocked-msg { font-size:13px; color:var(--dash-muted); font-weight:700; line-height:1.6; margin-bottom:18px; }
-.fees-blocked-table {
-  width:100%; border-collapse:collapse; margin-bottom:16px; text-align:left;
-}
-.fees-blocked-table td {
-  padding:8px 10px; border:1px solid var(--dash-border);
-  font-size:12px; font-weight:700;
-}
-.fees-blocked-table td:first-child { color:var(--dash-muted); background:var(--dash-bg); }
-.fees-blocked-table td:last-child  { color:var(--dash-text); }
-.fees-blocked-contact {
-  font-size:12px; color:var(--dash-muted); font-weight:700;
-  background:var(--dash-card); border-radius:var(--radius-sm); padding:10px 14px;
-}
-
-/* Back button for sub-panels */
-.btn-section-back {
-  display:inline-flex; align-items:center; gap:6px;
-  padding:8px 14px; background:transparent; border:1px solid var(--dash-border);
-  border-radius:var(--radius-sm); color:var(--dash-muted);
-  font-family:var(--font-ui); font-size:13px; font-weight:800;
-  cursor:pointer; transition:var(--transition); margin-bottom:16px;
-}
-.btn-section-back:hover { border-color:var(--dash-green); color:var(--dash-accent); }
-
-/* Term selector buttons for fees class view */
-.term-selector-row {
-  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
-}
-.btn-term-select {
-  flex:1; min-width:100px; padding:10px;
-  background:var(--dash-card); border:1px solid var(--dash-border);
-  border-radius:var(--radius-sm); color:var(--dash-muted);
-  font-family:var(--font-ui); font-size:12px; font-weight:800;
-  cursor:pointer; transition:var(--transition); text-align:center;
-}
-.btn-term-select:hover, .btn-term-select.active {
-  background:var(--dash-green-soft); border-color:var(--dash-green); color:var(--dash-accent);
-}
 
 @media (max-width: 480px) {
   .section-cards-grid { grid-template-columns: 1fr; }
-  .fees-stats-row { grid-template-columns: repeat(2,1fr); }
-  .salary-table, .fees-summary-table, .fees-student-table { font-size: 11px; }
-  .salary-table th, .salary-table td,
-  .fees-summary-table th, .fees-summary-table td,
-  .fees-student-table th, .fees-student-table td { padding: 6px 7px; }
+  .salary-table { font-size: 11px; }
+  .salary-table th, .salary-table td { padding: 6px 7px; }
 }
 /* Master teacher table checkboxes */
 .tch-month-check {
@@ -1841,7 +1640,7 @@ body {
 .tch-check-cell { text-align: center; }
 .tch-check-cell.paid { background: rgba(91,123,79,0.14); }
 .tch-check-cell.unpaid { background: transparent; }
-/* END CUSTOM EDIT SECTION — Teachers & School Fees Styles */
+/* END CUSTOM EDIT SECTION — Teachers Styles */
 
 /* ============================================================
    START CUSTOM EDIT SECTION — Charts, PDF Letter Header & Downloads
@@ -2541,16 +2340,16 @@ canvas.pa-chart {
             <p>Sign in to your portal</p>
           </div>
           <div style="display:flex;justify-content:center;margin-bottom:18px;">
-            <span class="login-badge" id="login-badge-label">🔐 Smart Login</span>
+            <span class="login-badge" id="login-badge-label">🎓 Student Login</span>
           </div>
 
           <div id="smart-login-error" class="login-error"></div>
 
-          <label class="form-label">Username / Admission Number</label>
-          <input id="smart-username" class="form-input" type="text" placeholder="Admin username or admission no." autocomplete="off"
+          <label class="form-label">Admission Number</label>
+          <input id="smart-username" class="form-input" type="text" placeholder="e.g. PA/2024/001" autocomplete="off"
             oninput="onSmartUsernameInput(this.value)">
 
-          <!-- Class selector — hidden until student detected -->
+          <!-- Class selector — hidden until admission number typed -->
           <div id="smart-class-wrap">
             <label class="form-label">Your Class</label>
             <select id="smart-class" class="form-input" style="margin-bottom:14px;">
@@ -2566,7 +2365,7 @@ canvas.pa-chart {
 
           <label class="remember-row">
             <input type="checkbox" id="smart-remember">
-            <span>Remember my username</span>
+            <span>Remember my admission number</span>
           </label>
 
           <div id="smart-loading" class="loading-bar" style="margin-bottom:12px;display:none;">
@@ -2581,7 +2380,7 @@ canvas.pa-chart {
             <span style="font-size:11px;color:var(--dash-muted);">🔒 Secure Session</span>
           </div>
           <div class="login-switch" style="margin-top:8px;">
-            <a onclick="showScreen('screen-teacher-login')">👨‍🏫 Teacher / Staff Login →</a>
+            <a onclick="showScreen('screen-teacher-login')">🔐 Staff &amp; Admin Login →</a>
           </div>
         </div>
       </div>
@@ -2590,36 +2389,6 @@ canvas.pa-chart {
         Designed by <span>Arabo Modibbo</span>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- ============================================================
-     SCREEN 2: ADMIN LOGIN
-     ============================================================ -->
-<div id="screen-admin-login" class="screen">
-  <div class="login-wrap">
-    <div class="login-card">
-      <div class="login-logo-wrap">
-        <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'">
-      </div>
-      <div class="login-school">
-        <h1>Admin Portal</h1>
-        <p>Pariya Central Primary Report Card System</p>
-      </div>
-      <div style="display:flex;justify-content:center;margin-bottom:18px;">
-        <span class="login-badge">🔐 Administrator Access</span>
-      </div>
-      <div id="admin-error" class="login-error">❌ Invalid credentials. Please try again.</div>
-      <label class="form-label">Username</label>
-      <input id="admin-username" class="form-input" type="text" placeholder="Enter username" autocomplete="off">
-      <label class="form-label">Password</label>
-      <input id="admin-password" class="form-input" type="password" placeholder="Enter password">
-      <button class="btn-login" onclick="adminLogin()">Sign In →</button>
-      <div class="login-switch"><a onclick="showScreen('screen-portal')">← Back to portal</a></div>
-    </div>
-  </div>
-  <div class="copyright-footer">
-    © <span>2026 Pariya Central Primary</span>. All Rights Reserved. Designed by <span>Arabo Modibbo</span>
   </div>
 </div>
 
@@ -2662,7 +2431,12 @@ canvas.pa-chart {
 </div>
 
 <!-- ============================================================
-     SCREEN 3B: TEACHER LOGIN
+     SCREEN 3B: STAFF & ADMIN LOGIN (merged)
+     Purpose: Single login page for BOTH Admin and Teacher/Staff.
+     Credentials are looked up from the Teachers Master List sheet
+     (TEACHER_DIRECTORY_CSV_URL) — Password column for the password,
+     Rank column decides whether the account opens the Admin
+     Dashboard ("Admin") or the Teacher Dashboard (anything else).
      ============================================================ -->
 <div id="screen-teacher-login" class="screen">
   <div class="login-wrap">
@@ -2671,15 +2445,15 @@ canvas.pa-chart {
         <img src="https://i.postimg.cc/qq1DrzQt/download.png" alt="School Logo" onerror="this.style.opacity='0'">
       </div>
       <div class="login-school">
-        <h1>Teacher Portal</h1>
+        <h1>Staff &amp; Admin Portal</h1>
         <p>Pariya Central Primary — Staff Access</p>
       </div>
       <div style="display:flex;justify-content:center;margin-bottom:18px;">
-        <span class="login-badge" style="background:var(--ad-indigo-lt, rgba(139,90,43,0.15));border-color:var(--ad-indigo-md, rgba(139,90,43,0.3));color:#5C3317;">👨‍🏫 Teacher Access</span>
+        <span class="login-badge" style="background:var(--ad-indigo-lt, rgba(139,90,43,0.15));border-color:var(--ad-indigo-md, rgba(139,90,43,0.3));color:#5C3317;">🔐 Admin &amp; Teacher Access</span>
       </div>
-      <div id="teacher-login-error" class="login-error">❌ Teacher ID not found. Please check and try again.</div>
-      <label class="form-label">Teacher ID</label>
-      <input id="teacher-id-input" class="form-input" type="text" placeholder="e.g. T001" autocomplete="off">
+      <div id="teacher-login-error" class="login-error">❌ Staff ID not found. Please check and try again.</div>
+      <label class="form-label">Staff ID</label>
+      <input id="teacher-id-input" class="form-input" type="text" placeholder="e.g. T001 or ADM01" autocomplete="off">
       <label class="form-label">Password</label>
       <div class="input-wrap">
         <input id="teacher-password-input" class="form-input" type="password" placeholder="Enter password">
@@ -2688,7 +2462,7 @@ canvas.pa-chart {
       <div id="teacher-login-loading" class="loading-bar" style="margin-bottom:12px;display:none;">
         <div class="spinner"></div><span>Signing in…</span>
       </div>
-      <button class="btn-login" id="teacher-login-btn" style="background:linear-gradient(135deg,#5C3317,#8B5A2B);box-shadow:0 4px 16px rgba(92,51,23,0.3);" onclick="teacherLogin()">Sign In →</button>
+      <button class="btn-login" id="teacher-login-btn" style="background:linear-gradient(135deg,#5C3317,#8B5A2B);box-shadow:0 4px 16px rgba(92,51,23,0.3);" onclick="staffLogin()">Sign In →</button>
       <div class="login-switch"><a onclick="showScreen('screen-portal')">← Back to portal</a></div>
     </div>
   </div>
@@ -2724,9 +2498,6 @@ canvas.pa-chart {
         </button>
         <button class="ad-sb-item" onclick="switchTab('tab-classes');setAdActive(this)">
           <i class="fa-solid fa-school"></i> Classes
-        </button>
-        <button class="ad-sb-item" onclick="openFeesSection();setAdActive(this)">
-          <i class="fa-solid fa-money-bill-wave"></i> School Fees
         </button>
         <button class="ad-sb-item" onclick="switchTab('tab-timetable');setAdActive(this);ttShowDashboard();" title="Time Table">
           <i class="fa-solid fa-calendar-days"></i> 📅 Time Table
@@ -2847,9 +2618,6 @@ canvas.pa-chart {
           </button>
           <button class="ad-tab-btn" onclick="switchTab('tab-analytics');setAdTab(this)">
             <i class="fa-solid fa-chart-line"></i> Analytics
-          </button>
-          <button class="ad-tab-btn" onclick="openFeesSection();setAdTab(this)">
-            <i class="fa-solid fa-money-bill-wave"></i> Fees
           </button>
           <button class="ad-tab-btn" onclick="switchTab('tab-timetable');setAdTab(this);ttShowDashboard();">
             <i class="fa-solid fa-calendar-days"></i> Time Table
@@ -3123,65 +2891,6 @@ canvas.pa-chart {
           </div>
         </div>
 
-        <!-- ── FEES TAB ── -->
-        <div id="tab-fees" class="tab-panel">
-          <div id="fees-summary-view">
-            <div class="section-heading">School Fees Overview</div>
-            <div class="dl-btn-row">
-              <button class="btn-dl-pdf green" onclick="downloadFeesSummaryPDF()">📄 Download Fees Summary PDF</button>
-            </div>
-            <div id="fees-loading" class="loading-bar">
-              <div class="spinner"></div>
-              <span>Calculating fee data…</span>
-            </div>
-            <div style="overflow-x:auto;margin-bottom:16px;">
-              <table class="fees-summary-table" id="fees-summary-table">
-                <thead><tr><th>Section</th><th>Fee / Student</th><th>Students</th><th>Expected Total</th></tr></thead>
-                <tbody id="fees-summary-tbody">
-                  <tr><td colspan="4" style="color:var(--dash-muted);font-size:12px;text-align:center;">Click a class below to load data</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="fees-grand-total">
-              <span class="fees-grand-label">💰 Grand Total Expected</span>
-              <span class="fees-grand-value" id="fees-grand-total">₦0</span>
-            </div>
-            <div class="section-heading">Select Class to View Payments</div>
-            <div class="class-grid" id="fees-class-grid"></div>
-          </div>
-          <div id="fees-class-view" style="display:none;">
-            <button class="btn-section-back" onclick="showFeesSummaryView()">← Back to Overview</button>
-            <div class="section-heading" id="fees-class-heading">Select Term</div>
-            <div class="dl-btn-row">
-              <button class="btn-dl-pdf green" onclick="downloadFeesClassPDF()">📄 Download This Class Fees PDF</button>
-            </div>
-            <div class="term-selector-row">
-              <button class="btn-term-select" onclick="loadClassFeesData(currentFeesClass,'First Term',this)">📗 First Term</button>
-              <button class="btn-term-select" onclick="loadClassFeesData(currentFeesClass,'Second Term',this)">📘 Second Term</button>
-              <button class="btn-term-select" onclick="loadClassFeesData(currentFeesClass,'Third Term',this)">📙 Third Term</button>
-            </div>
-            <div class="fees-stats-row" id="fees-stats-row">
-              <div class="fees-stat-card"><div class="fees-stat-label">Total Students</div><div class="fees-stat-value" id="fees-stat-total">—</div><div class="fees-stat-sub">Enrolled</div></div>
-              <div class="fees-stat-card"><div class="fees-stat-label">Paid</div><div class="fees-stat-value" style="color:#C9973F;" id="fees-stat-paid">—</div><div class="fees-stat-sub">Fully paid</div></div>
-              <div class="fees-stat-card"><div class="fees-stat-label">Outstanding</div><div class="fees-stat-value" style="color:#B3401F;" id="fees-stat-outstanding">—</div><div class="fees-stat-sub">Not cleared</div></div>
-            </div>
-            <div class="fees-stats-row" style="margin-top:-4px;" id="fees-amount-row">
-              <div class="fees-stat-card"><div class="fees-stat-label">Amount Collected</div><div class="fees-stat-value" style="color:#C9973F;" id="fees-stat-collected">—</div><div class="fees-stat-sub">This term</div></div>
-              <div class="fees-stat-card"><div class="fees-stat-label">Outstanding Amount</div><div class="fees-stat-value" style="color:#B3401F;" id="fees-stat-owed">—</div><div class="fees-stat-sub">This term</div></div>
-              <div class="fees-stat-card"><div class="fees-stat-label">Collection Rate</div><div class="fees-stat-value" id="fees-stat-rate">—</div><div class="fees-stat-sub">Percent</div></div>
-            </div>
-            <div id="fees-class-loading" class="loading-bar"><div class="spinner"></div><span>Loading fees data…</span></div>
-            <div style="overflow-x:auto;">
-              <table class="fees-student-table" id="fees-student-table">
-                <thead><tr><th>#</th><th>Student Name</th><th>Admission No</th><th>Expected Fee</th><th>Amount Paid</th><th>Status</th></tr></thead>
-                <tbody id="fees-student-tbody">
-                  <tr><td colspan="6" style="color:var(--dash-muted);text-align:center;font-size:12px;">Select a term above to load</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
         <!-- ── ANALYTICS TAB ── -->
         <div id="tab-analytics" class="tab-panel">
           <div class="section-heading">📈 Advanced Analytics</div>
@@ -3319,7 +3028,7 @@ canvas.pa-chart {
             <div class="guide-section"><h3>🔧 Quick Setup</h3>
               <div class="guide-step"><h4>Step 1: Set Your School Details</h4><p>Find the <code>SCHOOL_CONFIG</code> object at the top of the JavaScript section. Edit <code>name</code>, <code>motto</code>, <code>address</code>, <code>session</code>, and logo URLs to match your school.</p></div>
               <div class="guide-step"><h4>Step 2: Connect Your Google Sheets</h4><p>Find the <code>CLASS_LINKS</code> object. For each class, paste your published Google Sheet CSV URLs for <code>first</code>, <code>second</code>, and <code>third</code> terms.</p></div>
-              <div class="guide-step"><h4>Step 3: Set Login Credentials</h4><p>Find <code>CREDENTIALS</code> and change <code>admin.username</code>, <code>admin.password</code>, and <code>student.password</code> to your preferred values.</p></div>
+              <div class="guide-step"><h4>Step 3: Set Login Credentials</h4><p>Student password: find <code>CREDENTIALS</code> and change <code>student.password</code>. Admin &amp; Teacher/Staff logins are NOT in the code — add a <code>Password</code> column and a <code>Rank</code> column (write <code>Admin</code> for admin accounts, anything else e.g. <code>Teacher</code> for staff) to your Teachers Master List sheet. Everyone in that sheet signs in from the same Staff &amp; Admin Login page using their Staff ID and the password from their row.</p></div>
             </div>
             <div class="guide-section"><h3>📊 Google Sheet Format</h3>
               <div class="guide-step"><h4>Required Columns</h4><p>Your sheet needs: <code>Name</code>, <code>Admission No</code>, <code>Gender</code>, <code>Class Type</code>, <code>Class Section</code>, <code>Term</code>. Subject columns follow the pattern: <code>SubjectName_CA1</code>, <code>SubjectName_CA2</code>, <code>SubjectName_Exams</code>.</p></div>
@@ -3338,9 +3047,9 @@ canvas.pa-chart {
               <div class="guide-step"><h4>Term Lock PINs (Student Dashboard)</h4>
                 <p>Each term in the student result portal is locked with a 4-digit PIN. Share these with students or parents when a term is ready for viewing.</p>
                 <ul>
-                  <li>📘 <strong>First Term PIN:</strong> <code>4545</code></li>
-                  <li>📗 <strong>Second Term PIN:</strong> <code>8787</code></li>
-                  <li>📙 <strong>Third Term PIN:</strong> <code>9191</code></li>
+                  <li>📘 <strong>First Term PIN:</strong> <code>2024</code></li>
+                  <li>📗 <strong>Second Term PIN:</strong> <code>2025</code></li>
+                  <li>📙 <strong>Third Term PIN:</strong> <code>2026</code></li>
                 </ul>
                 <p style="margin-top:6px;">To change these PINs, locate the <code>TERM_PINS</code> object in the JavaScript section near the bottom of the file.</p>
               </div>
@@ -3500,13 +3209,6 @@ canvas.pa-chart {
               <div class="settings-row">
                 <div><div class="settings-row-label">Theme Mode</div><div class="settings-row-sub">Switch between dark and light</div></div>
                 <button class="btn-settings-action" onclick="toggleTheme()" id="settings-theme-btn">🌙 Dark Mode (Active)</button>
-              </div>
-            </div>
-            <div class="settings-card">
-              <div class="settings-card-title">🔒 Security</div>
-              <div class="settings-row">
-                <div><div class="settings-row-label">Admin PIN</div><div class="settings-row-sub">Required to access the Fees section</div></div>
-                <code style="font-size:12px;background:var(--dash-bg);padding:4px 10px;border-radius:6px;color:var(--dash-accent);border:1px solid var(--dash-border);">Change in SECURITY_PIN config</code>
               </div>
             </div>
             <div class="settings-card">
@@ -4116,79 +3818,6 @@ canvas.pa-chart {
 </div>
 <!-- END CUSTOM EDIT SECTION — Teacher Portal -->
 
-<!-- ============================================================
-     START CUSTOM EDIT SECTION — PIN Security Modal
-     ============================================================ -->
-<div id="pin-modal-overlay" class="pin-modal-overlay hidden">
-  <div class="pin-modal">
-    <h3>🔐 Security Required</h3>
-    <p id="pin-modal-subtitle">Enter 4-digit PIN to continue</p>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot" id="pd0"></div>
-      <div class="pin-dot" id="pd1"></div>
-      <div class="pin-dot" id="pd2"></div>
-      <div class="pin-dot" id="pd3"></div>
-    </div>
-    <div class="pin-error" id="pin-error">❌ Incorrect Security PIN</div>
-    <div class="pin-keypad">
-      <button class="pin-key" onclick="pinInput('1')">1</button>
-      <button class="pin-key" onclick="pinInput('2')">2</button>
-      <button class="pin-key" onclick="pinInput('3')">3</button>
-      <button class="pin-key" onclick="pinInput('4')">4</button>
-      <button class="pin-key" onclick="pinInput('5')">5</button>
-      <button class="pin-key" onclick="pinInput('6')">6</button>
-      <button class="pin-key" onclick="pinInput('7')">7</button>
-      <button class="pin-key" onclick="pinInput('8')">8</button>
-      <button class="pin-key" onclick="pinInput('9')">9</button>
-      <button class="pin-key pin-del" onclick="pinClear()">⌫ Clear</button>
-      <button class="pin-key" onclick="pinInput('0')">0</button>
-      <button class="pin-key pin-del" onclick="pinBackspace()">← Del</button>
-    </div>
-    <button class="btn-pin-cancel" onclick="closePinModal()">Cancel</button>
-  </div>
-</div>
-<!-- END CUSTOM EDIT SECTION — PIN Security Modal -->
-
-<!-- ============================================================
-     START CUSTOM EDIT SECTION — Student Fees Blocked Screen
-     ============================================================ -->
-<div id="screen-fees-blocked" class="screen">
-  <div class="login-wrap">
-    <div class="fees-blocked-card">
-      <div class="fees-blocked-icon">🔒</div>
-      <div class="fees-blocked-title">⚠️ REPORT CARD BLOCKED</div>
-      <div class="fees-blocked-msg">
-        You are not allowed to view your report card because your school fees payment for this term is incomplete.
-      </div>
-      <table class="fees-blocked-table">
-        <tr><td>Student Name</td><td id="blocked-name" style="color:var(--dash-text);font-weight:900;">—</td></tr>
-        <tr><td>Class</td><td id="blocked-class" style="color:var(--dash-text);font-weight:900;">—</td></tr>
-        <tr><td>Term</td><td id="blocked-term" style="color:var(--dash-text);font-weight:900;">—</td></tr>
-        <tr><td>Expected Fee</td><td id="blocked-expected" style="color:var(--dash-accent);font-weight:900;">—</td></tr>
-        <tr><td>Amount Paid</td><td id="blocked-paid" style="color:#C9973F;font-weight:900;">—</td></tr>
-        <tr><td>Outstanding</td><td id="blocked-outstanding" style="color:#B3401F;font-weight:900;">—</td></tr>
-      </table>
-      <div class="fees-blocked-contact">
-        📞 Please contact the school management after completing payment to gain access to your result.
-      </div>
-      <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
-        <button class="btn-login" onclick="feesBlockedChangeTerm()"
-          style="background:linear-gradient(135deg,var(--dash-green),#5C3317);font-size:13px;padding:11px;">
-          ← Try Another Term
-        </button>
-        <button class="btn-logout" onclick="logout()"
-          style="width:100%;padding:10px;font-size:13px;border-radius:var(--radius-sm);">
-          🚪 Back to Login
-        </button>
-      </div>
-    </div>
-  </div>
-  <div class="copyright-footer">
-    © <span>2026 Pariya Central Primary</span>. All Rights Reserved. Designed by <span>Arabo Modibbo</span>
-  </div>
-</div>
-<!-- END CUSTOM EDIT SECTION — Student Fees Blocked Screen -->
-
 <!-- Hidden print container -->
 <div id="printContainer" style="display:none;"></div>
 
@@ -4252,13 +3881,15 @@ const SCHOOL_CONFIG = {
 /* ============================================================
    CREDENTIALS
    ── HOW TO EDIT: ──
-   Change admin.username, admin.password and student.password
-   to your desired login credentials.
+   Only student.password lives in the code. Admin and Teacher/Staff
+   passwords are NO LONGER stored here — they now live in the
+   Teachers Master List Google Sheet (TEACHER_DIRECTORY_CSV_URL),
+   which must have a "Password" column (each staff member's login
+   password) and a "Rank" column ("Admin" for admin access, anything
+   else — e.g. "Teacher" — for regular staff/teacher access).
    ============================================================ */
 const CREDENTIALS = {
-  admin:   { username: "Pariya", password: "Pariya2026" },
-  student: { password: "student123" },
-  teacher: { password: "Teacher2026" }
+  student: { password: "student123" }
 };
 
 /* ============================================================
@@ -4302,7 +3933,7 @@ const CREDENTIALS = {
    4. Do the SAME for CLASS_META just below this block — copy the
       matching "Primary 1B" line, rename it to "Primary 1C".
    That's it — every other part of the app (class grid, student
-   class dropdown, fees, CA tracker, report cards) reads its class
+   class dropdown, CA tracker, report cards) reads its class
    list directly from these two objects, so a new arm shows up
    everywhere automatically. No other code needs to change.
    ============================================================ */
@@ -4452,22 +4083,11 @@ function escapeHtml(s) {
 
 /* ============================================================
    ADMIN LOGIN
-   Purpose: Authenticate admin and open dashboard
+   Admin no longer has its own screen/function — Admin accounts now
+   sign in through staffLogin() on the merged Staff & Admin Login
+   screen, using the Password + Rank columns from the Teachers
+   Master List sheet (Rank = "Admin").
    ============================================================ */
-function adminLogin() {
-  const u   = $('admin-username').value.trim();
-  const p   = $('admin-password').value;
-  const err = $('admin-error');
-  if (u === CREDENTIALS.admin.username && p === CREDENTIALS.admin.password) {
-    err.style.display = 'none';
-    initAdminDashboard();
-    showScreen('screen-admin-dash');
-    showToast('✅ Welcome, Admin!');
-  } else {
-    err.style.display = 'block';
-    $('admin-password').value = '';
-  }
-}
 
 /* ============================================================
    STUDENT CLASS DROPDOWN — populate from CLASS_LINKS keys
@@ -4638,16 +4258,6 @@ function studentLoadTerm(term) {
 
       if (!stuRecord) {
         showToast(`❌ Your result for ${term} was not found.`, 'error');
-        $('student-term-select').style.display = 'block';
-        $('student-report-panel').style.display = 'none';
-        return;
-      }
-
-      // ── PER-TERM FEES CHECK ──
-      // Uses the Fees column from THIS term's CSV so each term is checked independently.
-      // If the student hasn't paid for this specific term, block the report card.
-      if (blockStudentResultIfUnpaid(stuRecord, studentLoginData.className, term)) {
-        // Put the UI back to term-selection so the student can try a different term
         $('student-term-select').style.display = 'block';
         $('student-report-panel').style.display = 'none';
         return;
@@ -6747,7 +6357,6 @@ async function exportGuidePDF() {
 window.addEventListener('load', () => {
   document.documentElement.style.setProperty('--watermark', `url('${SCHOOL_CONFIG.schoolLogo}')`);
   // Safely attach enter-key handlers (elements may not exist in unified login)
-  const ap = $('admin-password');   if (ap) ap.addEventListener('keydown', e => { if (e.key==='Enter') adminLogin(); });
   const sp = $('student-password'); if (sp) sp.addEventListener('keydown', e => { if (e.key==='Enter') studentLogin(); });
   // Pre-populate logo in portal screen
   const pl = $('portalLogoImg');
@@ -6769,7 +6378,6 @@ window.safePrint                   = safePrint;
 window.clearOnFocus                = clearOnFocus;
 window.restoreOnBlur               = restoreOnBlur;
 window.showScreen                  = showScreen;
-window.adminLogin                  = adminLogin;
 window.studentLogin                = studentLogin;
 window.logout                      = logout;
 window.studentDownloadCard         = studentDownloadCard;
@@ -6793,11 +6401,6 @@ window.renderWebsites              = renderWebsites;
 /* ============================================================
    START CUSTOM EDIT SECTION — New Config Variables
    ============================================================ */
-const SECURITY_PIN = "2017";
-
-const SCHOOL_FEES = {
-  primary: 3000
-};
 
 // Paste your Google Sheet Teachers CSV URL here (columns: Teacher Name, Section,
 // Subjects, Classes, First Term Month 1-3, Second Term Month 1-3, Third Term Month 1-3)
@@ -6806,90 +6409,7 @@ const TEACHERS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTejbr
 // Cache for loaded teachers data
 let teachersData = [];
 let currentTeacherSection = '';
-let currentFeesClass = '';
-let pinTarget = ''; // 'teachers' | 'fees'
-let pinValue  = '';
 /* END CUSTOM EDIT SECTION — New Config Variables */
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — PIN Security System
-   ============================================================ */
-function verifySecurityPin(target) {
-  pinTarget = target;
-  pinValue  = '';
-  updatePinDots();
-  const overlay = document.getElementById('pin-modal-overlay');
-  const subtitle = document.getElementById('pin-modal-subtitle');
-  const err = document.getElementById('pin-error');
-  subtitle.textContent = target === 'teachers'
-    ? 'Enter 4-digit PIN to access Teachers section'
-    : 'Enter 4-digit PIN to access School Fees section';
-  err.classList.remove('show');
-  overlay.classList.remove('hidden');
-}
-
-function closePinModal() {
-  document.getElementById('pin-modal-overlay').classList.add('hidden');
-  pinValue = '';
-  updatePinDots();
-}
-
-function pinInput(digit) {
-  if (pinValue.length >= 4) return;
-  pinValue += digit;
-  updatePinDots();
-  if (pinValue.length === 4) {
-    setTimeout(checkPin, 150);
-  }
-}
-
-function pinBackspace() {
-  pinValue = pinValue.slice(0, -1);
-  updatePinDots();
-}
-
-function pinClear() {
-  pinValue = '';
-  updatePinDots();
-}
-
-function updatePinDots() {
-  for (let i = 0; i < 4; i++) {
-    const dot = document.getElementById('pd' + i);
-    if (dot) dot.classList.toggle('filled', i < pinValue.length);
-  }
-}
-
-function checkPin() {
-  if (pinValue === SECURITY_PIN) {
-    closePinModal();
-    if (pinTarget === 'fees') {
-      switchTab('tab-fees');
-      showFeesSummaryView();
-      calculateSchoolFeesSummary();
-    }
-  } else {
-    const err = document.getElementById('pin-error');
-    err.classList.remove('show');
-    void err.offsetWidth; // reflow to restart animation
-    err.classList.add('show');
-    pinValue = '';
-    updatePinDots();
-  }
-}
-/* END CUSTOM EDIT SECTION — PIN Security System */
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — Open Teachers / Fees Sections
-   ============================================================ */
-function openTeachersSection() {
-  verifySecurityPin('teachers');
-}
-
-function openFeesSection() {
-  verifySecurityPin('fees');
-}
-/* END CUSTOM EDIT SECTION */
 
 /* ============================================================
    START CUSTOM EDIT SECTION — Teachers Feature
@@ -7329,225 +6849,9 @@ function renderTeacherPaymentTable(teacher) {
 /* END CUSTOM EDIT SECTION — Teachers Feature */
 
 /* ============================================================
-   START CUSTOM EDIT SECTION — School Fees Feature
+   START CUSTOM EDIT SECTION — Student Login Handler
    ============================================================ */
-
-/* Build class cards inside the fees tab */
-function buildFeesClassGrid() {
-  const grid = document.getElementById('fees-class-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  Object.keys(CLASS_LINKS).forEach(name => {
-    const meta = CLASS_META[name] || { icon:'📋', category:'primary', badge:'primary' };
-    const card = document.createElement('div');
-    card.className = `class-card cat-${meta.badge}`;
-    card.innerHTML = `
-      <div class="class-card-badge badge-${meta.badge}">${meta.category.toUpperCase()}</div>
-      <div class="class-card-icon">${meta.icon}</div>
-      <div class="class-card-name">${name}</div>
-      <div class="class-card-sub">Tap to view payments</div>
-    `;
-    card.addEventListener('click', () => openFeesClassView(name));
-    grid.appendChild(card);
-  });
-}
-
-/** Helper: get expected fee for a class */
-function getExpectedFeeForClass(className) {
-  return SCHOOL_FEES.primary;
-}
-
-/** Helper: get category key for a class */
-function getClassCategory(className) {
-  return 'Primary';
-}
-
-async function calculateSchoolFeesSummary() {
-  const loader = document.getElementById('fees-loading');
-  loader.classList.add('visible');
-  buildFeesClassGrid();
-
-  // Group classes by section
-  const sections = {
-    'Primary':          { fee: SCHOOL_FEES.primary, count: 0 },
-  };
-
-  // Count students per section from first-term CSVs
-  const classNames = Object.keys(CLASS_LINKS).filter(n => classHasAnyUrl(n));
-  const counts = await Promise.all(classNames.map(async name => {
-    try {
-      const url = getTermUrl(name, 'First Term');
-      if (!url) return { name, count: 0 };
-      const csv = await fetchCSV(url);
-      const records = parseCSV(csv);
-      return { name, count: records.length };
-    } catch { return { name, count: 0 }; }
-  }));
-
-  counts.forEach(({ name, count }) => {
-    const cat = getClassCategory(name);
-    if (sections[cat]) sections[cat].count += count;
-  });
-
-  // Render summary table
-  const tbody = document.getElementById('fees-summary-tbody');
-  let grand = 0;
-  const sectionIcons = { 'Primary':'📚' };
-
-  tbody.innerHTML = Object.entries(sections).map(([sec, { fee, count }]) => {
-    const total = fee * count;
-    grand += total;
-    return `<tr>
-      <td>${sectionIcons[sec] || ''} ${sec}</td>
-      <td>₦${fee.toLocaleString()}</td>
-      <td>${count}</td>
-      <td style="color:var(--dash-accent);font-weight:900;">₦${total.toLocaleString()}</td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('fees-grand-total').textContent = '₦' + grand.toLocaleString();
-  loader.classList.remove('visible');
-}
-
-function showFeesSummaryView() {
-  document.getElementById('fees-summary-view').style.display = '';
-  document.getElementById('fees-class-view').style.display = 'none';
-}
-
-function openFeesClassView(className) {
-  currentFeesClass = className;
-  document.getElementById('fees-class-heading').textContent =
-    (CLASS_META[className] ? CLASS_META[className].icon + ' ' : '') + className + ' — Select Term';
-  document.getElementById('fees-summary-view').style.display = 'none';
-  document.getElementById('fees-class-view').style.display = '';
-
-  // Reset stats
-  ['fees-stat-total','fees-stat-paid','fees-stat-outstanding','fees-stat-collected','fees-stat-owed','fees-stat-rate']
-    .forEach(id => { const el = document.getElementById(id); if(el) el.textContent = '—'; });
-  document.getElementById('fees-student-tbody').innerHTML =
-    '<tr><td colspan="6" style="color:var(--dash-muted);text-align:center;font-size:12px;">Select a term above</td></tr>';
-
-  // Clear active on term buttons
-  document.querySelectorAll('.btn-term-select').forEach(b => b.classList.remove('active'));
-}
-
-async function loadClassFeesData(className, term, btn) {
-  if (!className) return;
-  document.querySelectorAll('.btn-term-select').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-
-  const url = getTermUrl(className, term);
-  if (!url) {
-    showToast(`❌ No ${term} data for ${className}.`, 'error');
-    return;
-  }
-
-  const loader = document.getElementById('fees-class-loading');
-  loader.classList.add('visible');
-
-  try {
-    const csv     = await fetchCSV(url);
-    const records = parseCSV(csv);
-    const expected = getExpectedFeeForClass(className);
-
-    let paid = 0, outstanding = 0, collected = 0, owed = 0;
-
-    const rows = records.map((stu, i) => {
-      const rawFee = (stu['Fees'] || '').toString().replace(/[₦,\s]/g, '');
-      const amountPaid = parseFloat(rawFee) || 0;
-      const override   = getFeeOverride(className, term, stu['Admission No'] || '');
-      const isPaid     = override !== null ? override : (amountPaid >= expected);
-      if (isPaid) { paid++; collected += amountPaid >= expected ? amountPaid : expected; }
-      else { outstanding++; owed += (expected - amountPaid); }
-
-      const statusBadge = isPaid
-        ? '<span class="pay-badge paid">✔ Paid</span>'
-        : '<span class="pay-badge unpaid">✘ Outstanding</span>';
-      const admNo = escapeHtml(stu['Admission No'] || '');
-      const markBtn = `<button class="btn-mark-paid${isPaid ? ' marked' : ''}"
-        onclick="adminMarkStudentPaid('${className.replace(/'/g,"\\'")}','${term}','${admNo}',${isPaid},this)">
-        ${isPaid ? '✔ Paid' : '✘ Unpaid'}</button>`;
-
-      return `<tr>
-        <td>${i + 1}</td>
-        <td>${escapeHtml(stu['Name'] || '—')}</td>
-        <td>${admNo}</td>
-        <td>₦${expected.toLocaleString()}</td>
-        <td>₦${amountPaid.toLocaleString()}</td>
-        <td>${statusBadge} ${markBtn}</td>
-      </tr>`;
-    }).join('');
-
-    const total = records.length;
-    const rate  = total > 0 ? Math.round((paid / total) * 100) : 0;
-
-    document.getElementById('fees-stat-total').textContent       = total;
-    document.getElementById('fees-stat-paid').textContent        = paid;
-    document.getElementById('fees-stat-outstanding').textContent = outstanding;
-    document.getElementById('fees-stat-collected').textContent   = '₦' + collected.toLocaleString();
-    document.getElementById('fees-stat-owed').textContent        = '₦' + owed.toLocaleString();
-    document.getElementById('fees-stat-rate').textContent        = rate + '%';
-    document.getElementById('fees-student-tbody').innerHTML      = rows || '<tr><td colspan="6" style="text-align:center;color:var(--dash-muted);">No students found</td></tr>';
-  } catch(e) {
-    showToast('❌ Failed to load fees data.', 'error');
-  }
-
-  loader.classList.remove('visible');
-}
-/* END CUSTOM EDIT SECTION — School Fees Feature */
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — Student Fees Block (modifies studentLogin)
-   Purpose: Blocks student report card if fees are not paid.
-   Extends the existing studentLogin() without removing anything.
-   ============================================================ */
-function checkStudentFeesStatus(student, className) {
-  const expected  = getExpectedFeeForClass(className);
-  const rawFee    = (student['Fees'] || '').toString().replace(/[₦,\s]/g, '');
-  const paid      = parseFloat(rawFee) || 0;
-  return { expected, paid, isPaid: paid >= expected, outstanding: Math.max(0, expected - paid) };
-}
-
-/**
- * Checks the student's Fees column for the given term's data.
- * If unpaid, shows the blocked screen with full details and returns true.
- * @param {object} student    — the parsed CSV row for this student (from the term's own CSV)
- * @param {string} className  — e.g. "JSS 2"
- * @param {string} term       — e.g. "Second Term"  (pass '' when checking at login)
- * @returns {boolean} true = blocked, false = allowed
- */
-function blockStudentResultIfUnpaid(student, className, term) {
-  const { expected, paid, isPaid, outstanding } = checkStudentFeesStatus(student, className);
-  if (isPaid) return false; // allowed
-
-  // Populate blocked screen fields
-  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setTxt('blocked-name',        student['Name'] || '—');
-  setTxt('blocked-class',       className       || '—');
-  setTxt('blocked-term',        term            || '—');
-  setTxt('blocked-expected',    '₦' + expected.toLocaleString());
-  setTxt('blocked-paid',        '₦' + paid.toLocaleString());
-  setTxt('blocked-outstanding', '₦' + outstanding.toLocaleString());
-
-  showScreen('screen-fees-blocked');
-  return true; // blocked
-}
-
-/** Returns the student back to the term-selection screen after seeing the blocked screen */
-function feesBlockedChangeTerm() {
-  showScreen('screen-student-dash');
-  const termSel   = document.getElementById('student-term-select');
-  const reportPnl = document.getElementById('student-report-panel');
-  if (termSel)   termSel.style.display   = 'block';
-  if (reportPnl) reportPnl.style.display = 'none';
-}
-window.feesBlockedChangeTerm = feesBlockedChangeTerm;
-/* END CUSTOM EDIT SECTION — Student Fees Block */
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — Patch studentLogin to check fees
-   ============================================================ */
-(function patchStudentLoginForFees() {
+(function setupStudentLogin() {
   const _originalStudentLogin = window.studentLogin;
   window.studentLogin = function() {
     const cls       = document.getElementById('student-class').value;
@@ -7590,7 +6894,7 @@ window.feesBlockedChangeTerm = feesBlockedChangeTerm;
         return;
       }
 
-      // ── Login verified: identity confirmed, fees checked per-term in studentLoadTerm ──
+      // ── Login verified: identity confirmed. Term PIN is required in studentLoadTerm ──
       studentLoginData = { allStudents: all, admissionNo: admission, className: cls };
       document.getElementById('studentWelcomeName').textContent = `Welcome, ${stu['Name']}!`;
       document.getElementById('studentWelcomeSub').textContent  = `${cls} — Select a term to view your result`;
@@ -7606,18 +6910,11 @@ window.feesBlockedChangeTerm = feesBlockedChangeTerm;
     });
   };
 })();
-/* END CUSTOM EDIT SECTION — Patch studentLogin for fees */
+/* END CUSTOM EDIT SECTION — Student Login Handler */
 
 /* ============================================================
    START CUSTOM EDIT SECTION — Expose new functions to global scope
    ============================================================ */
-window.openTeachersSection         = openTeachersSection;
-window.openFeesSection             = openFeesSection;
-window.verifySecurityPin           = verifySecurityPin;
-window.closePinModal               = closePinModal;
-window.pinInput                    = pinInput;
-window.pinBackspace                = pinBackspace;
-window.pinClear                    = pinClear;
 window.loadTeachersBySection       = loadTeachersBySection;
 window.showTeacherProfile          = showTeacherProfile;
 window.showTeachersSectionPicker   = showTeachersSectionPicker;
@@ -7625,13 +6922,6 @@ window.showTeachersList            = showTeachersList;
 window.renderTeacherPaymentTable   = renderTeacherPaymentTable;
 window.expandSections              = expandSections;
 window.teacherBelongsToSection     = teacherBelongsToSection;
-window.openFeesSection             = openFeesSection;
-window.calculateSchoolFeesSummary  = calculateSchoolFeesSummary;
-window.openFeesClassView           = openFeesClassView;
-window.loadClassFeesData           = loadClassFeesData;
-window.showFeesSummaryView         = showFeesSummaryView;
-window.checkStudentFeesStatus      = checkStudentFeesStatus;
-window.blockStudentResultIfUnpaid  = blockStudentResultIfUnpaid;
 /* END CUSTOM EDIT SECTION */
 
 /* ============================================================
@@ -7796,7 +7086,7 @@ function renderAnalyticsCharts() {
 /* ============================================================
    START CUSTOM EDIT SECTION — PDF Letter Header Builder
    Purpose: Builds a white-background A4 letter-head PDF DOM element
-   used as the template for Teachers and Fees PDFs.
+   used as the template for Teachers PDFs.
    ============================================================ */
 
 /**
@@ -8282,11 +7572,15 @@ async function printPositionListDoc(className) {
 
 /* ============================================================
    START CUSTOM EDIT SECTION — Teacher Directory
-   Purpose: Full teacher list synced from a Google Sheet CSV
-   (columns: TeacherID, Name, Phone, Address, email, Primary 1,
-   Primary 2, Primary 3, Primary 4, Primary 5, Primary 6 — the
-   "Primary N" columns hold the subject(s) that teacher takes in
-   that class, comma-separated e.g. "English Language, Mathematics").
+   Purpose: Full teacher/staff list synced from a Google Sheet CSV
+   (columns: TeacherID, Name, Phone, Address, email, Password, Rank,
+   Primary 1, Primary 2, Primary 3, Primary 4, Primary 5, Primary 6
+   — the "Primary N" columns hold the subject(s) that teacher takes
+   in that class, comma-separated e.g. "English Language, Mathematics").
+   "Password" = login password for that row. "Rank" = "Admin" opens
+   the Admin Dashboard on login, anything else (e.g. "Teacher") opens
+   the Teacher Dashboard — this is the SAME sheet the Staff & Admin
+   Login screen authenticates against.
    Letter-headed, downloadable and printable.
    ============================================================ */
 
@@ -8363,11 +7657,17 @@ async function loadTeacherDirectory(force) {
     const csv = await fetchCSV(TEACHER_DIRECTORY_CSV_URL);
     teacherDirectoryData = parseTeacherDirectoryCSV(csv);
     teacherDirectoryReady = teacherDirectoryData.map(t => ({
-      TeacherID: t['TeacherID'] || t['Teacher ID'] || '—',
+      TeacherID: t['TeacherID'] || t['Teacher ID'] || t['StaffID'] || t['Staff ID'] || '—',
       Name:      t['Name'] || '—',
       Phone:     t['Phone'] || '—',
       Address:   t['Address'] || '—',
       Email:     t['email'] || t['Email'] || '—',
+      // Login credentials — now sourced from the sheet, not the code.
+      // "Password" column = this staff member's login password.
+      // "Rank" column = "Admin" for admin access, anything else (e.g.
+      // "Teacher") opens the regular Teacher Dashboard.
+      Password:  t['Password'] || t['password'] || '',
+      Rank:      (t['Rank'] || t['rank'] || t['Role'] || t['role'] || 'Teacher').trim(),
       classes:   getTeacherClassesTaught(t)
     }));
     teacherDirLoadedOnce = true;
@@ -8591,24 +7891,28 @@ function resolveClassArms(levelName) {
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
-async function teacherLogin() {
+/** Unified Staff & Admin Login.
+    Looks the entered Staff ID up in the Teachers Master List sheet
+    (teacherDirectoryReady, via loadTeacherDirectory()) and checks the
+    password against that row's "Password" column — nothing is
+    hardcoded in the code anymore. The row's "Rank" column then
+    decides where the person lands:
+      • Rank === "Admin"  → Admin Dashboard
+      • anything else     → Teacher Dashboard                        */
+async function staffLogin() {
   const idInput  = $('teacher-id-input');
   const pwInput  = $('teacher-password-input');
   const err      = $('teacher-login-error');
   const btn      = $('teacher-login-btn');
   const loader   = $('teacher-login-loading');
 
-  const teacherId = (idInput?.value || '').trim();
-  const password  = pwInput?.value || '';
+  const staffId  = (idInput?.value || '').trim();
+  const password = pwInput?.value || '';
 
   if (err) err.style.display = 'none';
 
-  if (!teacherId || !password) {
-    if (err) { err.textContent = '❌ Please enter your Teacher ID and password.'; err.style.display = 'block'; }
-    return;
-  }
-  if (password !== CREDENTIALS.teacher.password) {
-    if (err) { err.textContent = '❌ Incorrect password.'; err.style.display = 'block'; }
+  if (!staffId || !password) {
+    if (err) { err.textContent = '❌ Please enter your Staff ID and password.'; err.style.display = 'block'; }
     return;
   }
 
@@ -8616,26 +7920,48 @@ async function teacherLogin() {
   if (loader) loader.style.display = 'flex';
 
   try {
-    if (!teacherDirLoadedOnce) await loadTeacherDirectory();
+    // Always refresh so a password/rank change on the sheet takes effect
+    // on the next login attempt without needing a page reload.
+    await loadTeacherDirectory(true);
+
     const match = teacherDirectoryReady.find(t =>
-      t.TeacherID.trim().toLowerCase() === teacherId.toLowerCase()
+      t.TeacherID.trim().toLowerCase() === staffId.toLowerCase()
     );
     if (!match) {
-      if (err) { err.textContent = '❌ Teacher ID not found. Please check and try again.'; err.style.display = 'block'; }
+      if (err) { err.textContent = '❌ Staff ID not found. Please check and try again.'; err.style.display = 'block'; }
       return;
     }
-    currentTeacherLogin = match;
-    renderTeacherDashboard();
-    showScreen('screen-teacher-dash');
-    showToast(`✅ Welcome, ${match.Name}!`);
+    if (!match.Password) {
+      if (err) { err.textContent = '❌ No password set for this account. Contact the system admin.'; err.style.display = 'block'; }
+      return;
+    }
+    if (match.Password !== password) {
+      if (err) { err.textContent = '❌ Incorrect password.'; err.style.display = 'block'; }
+      return;
+    }
+
+    const isAdmin = (match.Rank || '').trim().toLowerCase() === 'admin';
+
+    if (isAdmin) {
+      initAdminDashboard();
+      showScreen('screen-admin-dash');
+      showToast(`✅ Welcome, ${match.Name}!`);
+    } else {
+      currentTeacherLogin = match;
+      renderTeacherDashboard();
+      showScreen('screen-teacher-dash');
+      showToast(`✅ Welcome, ${match.Name}!`);
+    }
   } catch (e) {
     console.error(e);
-    if (err) { err.textContent = '❌ Could not verify Teacher ID. Check your connection.'; err.style.display = 'block'; }
+    if (err) { err.textContent = '❌ Could not verify your login. Check your connection.'; err.style.display = 'block'; }
   } finally {
     if (btn) btn.classList.remove('btn-login-loading');
     if (loader) loader.style.display = 'none';
   }
 }
+// Back-compat alias, in case anything else in the file still calls teacherLogin()
+const teacherLogin = staffLogin;
 
 function teacherLogout() {
   currentTeacherLogin  = null;
@@ -8974,167 +8300,6 @@ async function downloadTeachersPDF() {
 /* END CUSTOM EDIT SECTION — Download Teachers PDF */
 
 /* ============================================================
-   START CUSTOM EDIT SECTION — Download Fees Summary PDF
-   Purpose: Export school-wide fees summary as a letter-headed PDF.
-   ============================================================ */
-async function downloadFeesSummaryPDF() {
-  const tbody = document.getElementById('fees-summary-tbody');
-  if (!tbody || tbody.rows.length === 0 || (tbody.rows[0] && tbody.rows[0].cells[0] && tbody.rows[0].cells[0].colSpan === 4)) {
-    showToast('❌ Please load class data first — click a class card to populate fees.', 'error');
-    return;
-  }
-
-  showToast('⏳ Generating Fees Summary PDF…');
-
-  // Grab rows from the summary table
-  const rows = Array.from(tbody.rows).map((row, i) => {
-    const cells = Array.from(row.cells).map(td => td.textContent.trim());
-    return `<tr style="background:${i % 2 === 0 ? '#fff' : '#FBF6EC'};">
-      ${cells.map(c => `<td style="padding:8px 10px;border:1px solid #F1E2C9;font-size:12px;">${c}</td>`).join('')}
-    </tr>`;
-  }).join('');
-
-  const grandTotal = document.getElementById('fees-grand-total')
-    ? document.getElementById('fees-grand-total').textContent : '—';
-
-  const tableHtml = `
-    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px;">
-      <thead>
-        <tr style="background:#5C3317;color:#fff;">
-          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Section</th>
-          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Fee / Student</th>
-          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Students</th>
-          <th style="padding:9px 10px;border:1px solid #3D2314;text-align:left;font-size:11px;text-transform:uppercase;">Expected Total</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-      <tfoot>
-        <tr style="background:#FBF6EC;">
-          <td colspan="3" style="padding:9px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;">💰 Grand Total Expected</td>
-          <td style="padding:9px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;font-size:14px;">${grandTotal}</td>
-        </tr>
-      </tfoot>
-    </table>`;
-
-  const html = buildLetterPdfHtml(
-    'School Fees Summary Report',
-    `Academic Session: ${SCHOOL_CONFIG.session} | All Sections`,
-    tableHtml
-  );
-
-  try {
-    const el = mountLetterTemplate(html);
-    await html2pdf().set(letterPdfOptions('Pariya_Primary_Fees_Summary.pdf')).from(el).save();
-    unmountLetterTemplate(el);
-    showToast('✅ Fees Summary PDF downloaded!');
-  } catch(e) {
-    console.error(e);
-    showToast('❌ PDF export failed.', 'error');
-  }
-}
-/* END CUSTOM EDIT SECTION — Download Fees Summary PDF */
-
-/* ============================================================
-   START CUSTOM EDIT SECTION — Download Fees Class Detail PDF
-   Purpose: Export a specific class + term fees breakdown as
-   a letter-headed PDF with student payment rows.
-   ============================================================ */
-async function downloadFeesClassPDF() {
-  const tbody = document.getElementById('fees-student-tbody');
-  if (!tbody || tbody.rows.length === 0) {
-    showToast('❌ Select a term first to load the class fees data.', 'error');
-    return;
-  }
-  const firstCell = tbody.rows[0].cells[0];
-  if (firstCell && firstCell.colSpan > 1) {
-    showToast('❌ Select a term first to load student fees data.', 'error');
-    return;
-  }
-
-  const heading   = document.getElementById('fees-class-heading')?.textContent || 'Class Fees';
-  const className = currentFeesClass || 'Class';
-
-  // Stats
-  const total       = document.getElementById('fees-stat-total')?.textContent || '—';
-  const paid        = document.getElementById('fees-stat-paid')?.textContent || '—';
-  const outstanding = document.getElementById('fees-stat-outstanding')?.textContent || '—';
-  const collected   = document.getElementById('fees-stat-collected')?.textContent || '—';
-  const owed        = document.getElementById('fees-stat-owed')?.textContent || '—';
-  const rate        = document.getElementById('fees-stat-rate')?.textContent || '—';
-
-  showToast('⏳ Generating Fees Class PDF…');
-
-  // Summary stats block
-  const statsBlock = `
-    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px;">
-      <tr>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Total Students</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;">${total}</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Paid</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;">${paid}</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Outstanding</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;color:#9C3316;">${outstanding}</td>
-      </tr>
-      <tr>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Collected</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;color:#5C3317;">${collected}</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Owed</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;color:#9C3316;">${owed}</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:800;color:#6B5645;background:#FBF6EC;">Collection Rate</td>
-        <td style="padding:7px 10px;border:1px solid #F1E2C9;font-weight:900;">${rate}</td>
-      </tr>
-    </table>`;
-
-  // Student rows
-  const studentRows = Array.from(tbody.rows).map((row, i) => {
-    const cells = Array.from(row.cells);
-    // strip any html badge text to plain text
-    const rowData = cells.map(td => td.textContent.trim().replace(/[✔✘]/g,'').trim());
-    const isUnpaid = (rowData[5] || '').toLowerCase().includes('outstanding');
-    return `<tr style="background:${i % 2 === 0 ? '#fff' : '#FBF6EC'};">
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;text-align:center;">${rowData[0]}</td>
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;font-weight:800;">${rowData[1]}</td>
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;">${rowData[2]}</td>
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;">${rowData[3]}</td>
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;font-weight:800;color:#5C3317;">${rowData[4]}</td>
-      <td style="padding:7px 8px;border:1px solid #F1E2C9;font-weight:800;color:${isUnpaid ? '#9C3316' : '#5C3317'};">${rowData[5]}</td>
-    </tr>`;
-  }).join('');
-
-  const tableHtml = statsBlock + `
-    <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
-      <thead>
-        <tr style="background:#5C3317;color:#fff;">
-          <th style="padding:8px;border:1px solid #3D2314;text-align:center;">#</th>
-          <th style="padding:8px;border:1px solid #3D2314;text-align:left;">Student Name</th>
-          <th style="padding:8px;border:1px solid #3D2314;text-align:left;">Admission No</th>
-          <th style="padding:8px;border:1px solid #3D2314;text-align:left;">Expected</th>
-          <th style="padding:8px;border:1px solid #3D2314;text-align:left;">Amount Paid</th>
-          <th style="padding:8px;border:1px solid #3D2314;text-align:left;">Status</th>
-        </tr>
-      </thead>
-      <tbody>${studentRows}</tbody>
-    </table>`;
-
-  const html = buildLetterPdfHtml(
-    `${className} — School Fees Report`,
-    `${heading} | Session: ${SCHOOL_CONFIG.session}`,
-    tableHtml
-  );
-
-  try {
-    const el = mountLetterTemplate(html);
-    await html2pdf().set(letterPdfOptions(`Pariya_Primary_Fees_${className.replace(/\s/g,'_')}.pdf`)).from(el).save();
-    unmountLetterTemplate(el);
-    showToast('✅ Class Fees PDF downloaded!');
-  } catch(e) {
-    console.error(e);
-    showToast('❌ PDF export failed.', 'error');
-  }
-}
-/* END CUSTOM EDIT SECTION — Download Fees Class Detail PDF */
-
-/* ============================================================
    START CUSTOM EDIT SECTION — Patch loadAllAnalytics to add charts
    Purpose: After loading analytics data, render charts automatically.
    Wraps original function without removing any logic.
@@ -9197,24 +8362,19 @@ function toggleSidebar() {
 window.toggleSidebar = toggleSidebar;
 
 /* ============================================================
-   SMART UNIFIED LOGIN
+   STUDENT LOGIN (screen-portal)
+   Purpose: This is now a pure student sign-in form — Admin and
+   Teacher/Staff login has moved to the separate merged Staff &
+   Admin Login screen (staffLogin()), so there's no more username
+   sniffing to detect an admin account here.
    ============================================================ */
 function onSmartUsernameInput(val) {
   const wrap = document.getElementById('smart-class-wrap');
-  const badge = document.getElementById('login-badge-label');
   if (!wrap) return;
-  const trimmed = val.trim().toLowerCase();
-  // If it looks like an admission number (not exactly admin username), reveal class selector
-  const isAdmin = trimmed === CREDENTIALS.admin.username.toLowerCase();
-  if (!isAdmin && trimmed.length > 0) {
+  if (val.trim().length > 0) {
     wrap.classList.add('revealed');
-    if (badge) badge.textContent = '🎓 Student Login';
-  } else if (isAdmin) {
-    wrap.classList.remove('revealed');
-    if (badge) badge.textContent = '🔐 Admin Login';
   } else {
     wrap.classList.remove('revealed');
-    if (badge) badge.textContent = '🔐 Smart Login';
   }
 }
 
@@ -9240,7 +8400,7 @@ function smartLogin() {
   if (err) { err.textContent = ''; err.style.display = 'none'; }
 
   if (!username || !password) {
-    _smartLoginError('❌ Please enter username and password.');
+    _smartLoginError('❌ Please enter your admission number and password.');
     return;
   }
 
@@ -9249,18 +8409,6 @@ function smartLogin() {
     localStorage.setItem('pa_remember_user', username);
   } else {
     localStorage.removeItem('pa_remember_user');
-  }
-
-  // Admin check
-  if (username === CREDENTIALS.admin.username && password === CREDENTIALS.admin.password) {
-    _smartLoginLoading(true, btn, loader);
-    setTimeout(() => {
-      _smartLoginLoading(false, btn, loader);
-      initAdminDashboard();
-      showScreen('screen-admin-dash');
-      showToast('✅ Welcome, Admin!');
-    }, 500);
-    return;
   }
 
   // Student check — need class
@@ -9304,7 +8452,7 @@ function smartLogin() {
       return;
     }
 
-    // ── Identity confirmed; fees are checked per-term when student picks a term ──
+    // ── Identity confirmed; term PIN is required when student picks a term ──
     studentLoginData = { allStudents: all, admissionNo: username, className: classVal };
     document.getElementById('studentWelcomeName').textContent = `Welcome, ${stu['Name']}!`;
     document.getElementById('studentWelcomeSub').textContent  = `${classVal} — Select a term to view your result`;
@@ -9389,45 +8537,12 @@ window.saveTeacherPaymentStatus = saveTeacherPaymentStatus;
 window.clearTeacherPaymentData  = clearTeacherPaymentData;
 
 /* ============================================================
-   ADMIN FEE OVERRIDE — Mark students as paid locally
-   ============================================================ */
-function getFeeOverrideKey(className, term, admissionNo) {
-  return `fee_override_${className}_${term}_${admissionNo}`.replace(/\s/g,'_');
-}
-
-function adminMarkStudentPaid(className, term, admissionNo, currentlyPaid, btnEl) {
-  const key   = getFeeOverrideKey(className, term, admissionNo);
-  const newVal = !currentlyPaid;
-  localStorage.setItem(key, newVal ? '1' : '0');
-  if (btnEl) {
-    btnEl.textContent = newVal ? '✔ Paid' : '✘ Unpaid';
-    btnEl.classList.toggle('marked', !newVal);
-  }
-  showToast(newVal ? '✅ Marked as Paid' : '⚠ Marked as Unpaid');
-}
-
-function getFeeOverride(className, term, admissionNo) {
-  const key = getFeeOverrideKey(className, term, admissionNo);
-  const v   = localStorage.getItem(key);
-  return v === null ? null : v === '1';
-}
-
-function clearFeeOverrideData() {
-  Object.keys(localStorage).filter(k => k.startsWith('fee_override_')).forEach(k => localStorage.removeItem(k));
-  showToast('✅ Fee override data cleared.');
-}
-
-window.adminMarkStudentPaid = adminMarkStudentPaid;
-window.getFeeOverride       = getFeeOverride;
-window.clearFeeOverrideData = clearFeeOverrideData;
-
-/* ============================================================
    SETTINGS HELPERS
    ============================================================ */
 function resetAllLocalData() {
-  if (!confirm('This will reset all local data (theme, payments, fee overrides). Continue?')) return;
+  if (!confirm('This will reset all local data (theme, payments). Continue?')) return;
   const keysToRemove = Object.keys(localStorage).filter(k =>
-    k.startsWith('teacher_pay_') || k.startsWith('fee_override_') || k === 'portalTheme' || k === 'pa_remember_user'
+    k.startsWith('teacher_pay_') || k === 'portalTheme' || k === 'pa_remember_user'
   );
   keysToRemove.forEach(k => localStorage.removeItem(k));
   applyTheme('dark');
@@ -9471,8 +8586,6 @@ window.addEventListener('load', () => {
 
 /* Expose new functions */
 window.downloadTeachersPDF      = typeof downloadTeachersPDF !== 'undefined' ? downloadTeachersPDF : null;
-window.downloadFeesSummaryPDF   = typeof downloadFeesSummaryPDF !== 'undefined' ? downloadFeesSummaryPDF : null;
-window.downloadFeesClassPDF     = typeof downloadFeesClassPDF !== 'undefined' ? downloadFeesClassPDF : null;
 window.renderAnalyticsCharts    = typeof renderAnalyticsCharts !== 'undefined' ? renderAnalyticsCharts : null;
 window.downloadAnalyticsWord    = downloadAnalyticsWord;
 window.computeTermAvg           = computeTermAvg;
@@ -10161,12 +9274,12 @@ window.generateTestimonialsFromCSV     = generateTestimonialsFromCSV;
 
 /* ============================================================
    TERM PIN LOCK SYSTEM — Student Dashboard
-   Pins: First Term = 4545 | Second Term = 8787 | Third Term = 9191
+   Pins: First Term = 2024 | Second Term = 2025 | Third Term = 2026
    ============================================================ */
 const TERM_PINS = {
-  'First Term':  '4545',
-  'Second Term': '8787',
-  'Third Term':  '9191',
+  'First Term':  '2024',
+  'Second Term': '2025',
+  'Third Term':  '2026',
 };
 
 let _termPinTarget = '';
