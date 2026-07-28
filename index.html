@@ -3040,7 +3040,8 @@ canvas.pa-chart {
             </div>
             <div class="guide-section"><h3>🏆 Awards &amp; Certificates</h3>
               <div class="guide-step"><h4>Best Student Awards (Automatic)</h4><p>Go to Analytics → Load All Analytics first. Then go to Awards → Best Student Award and click Generate. Certificates are produced automatically for all primary classes.</p></div>
-              <div class="guide-step"><h4>Certificate Signatures</h4><p>Upload signature images to PostImage and paste direct links into <code>SCHOOL_CONFIG</code>: <code>headmasterSig</code>, <code>primaryFormMasterSig</code>.</p></div>
+              <div class="guide-step"><h4>Report Card Signatures (Headmaster / Form Master)</h4><p>Add a <code>SignUrl</code> column to the Teachers Master List sheet and paste a direct image link (e.g. from PostImage) into it, on the row for whoever is Headmaster or a Form Master. The <code>Rank</code> column decides who is picked: write <code>Headmaster</code> on the headmaster's row, and <code>Form Master</code> on each class's form master's row (their assigned class comes from that same row's "Primary N" column). Their <code>Name</code> and <code>SignUrl</code> are then pulled onto the report card automatically — nothing is hardcoded in the code. If no matching row is found yet, it falls back to the <code>SCHOOL_CONFIG.headmasterName/headmasterSig/primaryFormMasterName/primaryFormMasterSig</code> defaults.</p></div>
+              <div class="guide-step"><h4>Certificate Signatures</h4><p>Upload signature images to PostImage and paste direct links into <code>SCHOOL_CONFIG</code>: <code>headmasterSig</code>, <code>primaryFormMasterSig</code>. (These certificate/testimonial signatures are separate from the report card ones above, which now come from the Teachers Master List sheet.)</p></div>
               <div class="guide-step"><h4>Testimonial Certificates (Automatic)</h4><p>Go to Awards → Testimonial Certificate and click Generate. It pulls every Primary 6 student (all arms) from their class sheet and produces one testimonial per student, with the Head Teacher's signature and school stamp applied automatically — the student's own signature line is left blank for them to sign.</p></div>
             </div>
             <div class="guide-section"><h3>🔐 Student Term PIN Codes</h3>
@@ -3309,7 +3310,7 @@ canvas.pa-chart {
           <!-- Toolbar with search and generate button -->
           <div class="class-detail-toolbar">
             <input type="text" class="class-search-input" id="detail-search" placeholder="🔍 Search student by name or admission…" oninput="filterDetailTable()">
-            <input type="text" class="class-search-input" id="detail-formmaster" placeholder="✍️ Form Master name (optional — leave blank to use default)" style="max-width:280px;">
+            <input type="text" class="class-search-input" id="detail-formmaster" placeholder="✍️ Form Master name (optional — leave blank to use Teachers Master List)" style="max-width:280px;">
             <button class="btn-gen-all" onclick="generateFromDetail()">📋 Generate All Results</button>
           </div>
 
@@ -4284,7 +4285,7 @@ function studentLoadTerm(term) {
       }
 
       // ── STEP 6: Render ALL class students (needed for correct ranking) ──
-      renderCards(area, classStudentsWithTerm);
+      await renderCards(area, classStudentsWithTerm);
 
       // ── STEP 7: Hide all cards EXCEPT the logged-in student's card ──
       // renderCards() rendered one .card per student so positions are correct.
@@ -4362,6 +4363,26 @@ function checkStudentAward(stuRecord, allStudents, term) {
   const isAwardee = myAdm && topAdm && myAdm === topAdm;
 
   if (isAwardee) {
+    // START CUSTOM EDIT — Student sees their own award certificate
+    // Previously this just told the student to "visit the Admin
+    // Awards section" (which they can't access). Now we build the
+    // same certificate the admin generates and render it right here,
+    // with a download button, using buildStudentCertHTML() (shared
+    // with the Admin → Awards panel) so the design always matches.
+    const className = (stuRecord['Class Type']    || studentLoginData.className || '').trim();
+    const section    = (stuRecord['Class Section'] || '').trim();
+    const certId     = 'sd-cert-award';
+
+    const certHtml = buildStudentCertHTML({
+      _id: certId,
+      name: myName,
+      className: className,
+      section: section,
+      awardTitle: `Best Student — ${term}`,
+      citation: `In recognition of outstanding academic performance, ranking highest in class with an average of ${myAvg.toFixed(1)}% for ${term} of the ${SCHOOL_CONFIG.session} academic session.`,
+      annualAvg: null
+    });
+
     awardEl.innerHTML = `
       <div style="text-align:center;padding:20px 0 12px;">
         <div style="font-size:56px;margin-bottom:8px;animation:bounce-icon .8s ease infinite alternate;">🏆</div>
@@ -4372,10 +4393,17 @@ function checkStudentAward(stuRecord, allStudents, term) {
         <div style="display:inline-block;background:linear-gradient(135deg,#C9973F22,#E8C77E22);border:1.5px solid #C9973F55;border-radius:10px;padding:8px 18px;font-size:12px;font-weight:700;color:#A9722E;margin-bottom:14px;">
           Class Average: <strong style="font-size:14px;color:#6F4520;">${myAvg.toFixed(1)}%</strong> — Highest in Class
         </div>
-        <div style="font-size:11px;color:var(--sd-ink3);font-weight:600;margin-bottom:14px;">
-          You have been awarded the <strong>Best Student of the Year</strong> certificate for this term. Visit the Admin Awards section to download your certificate.
-        </div>
+      </div>
+      <div style="overflow-x:auto;padding-bottom:6px;">
+        ${certHtml}
+      </div>
+      <div style="text-align:center;margin-top:14px;">
+        <button class="btn-action btn-student-dl" style="min-width:220px;margin-bottom:0;display:inline-flex;"
+          onclick="downloadCertPDF(document.getElementById('cert-stu-${certId}'), 'Certificate_${myName.replace(/\s/g,'_')}.pdf')">
+          <i class="fa-solid fa-download"></i> Download My Certificate
+        </button>
       </div>`;
+    // END CUSTOM EDIT
   } else {
     const diff = topAvg - myAvg;
     awardEl.innerHTML = `
@@ -4679,10 +4707,12 @@ function generateFromDetail() {
       const area = $('reportArea');
       area.innerHTML = '';
       // Use the manually-typed Form Master name if the admin filled it in,
-      // otherwise renderCards() falls back to SCHOOL_CONFIG.primaryFormMasterName.
+      // otherwise renderCards() looks up whoever has Rank = "Form Master"
+      // for this class in the Teachers Master List sheet, and finally
+      // falls back to SCHOOL_CONFIG.primaryFormMasterName if neither exists.
       const fmInput = $('detail-formmaster');
       const formMasterOverride = fmInput ? fmInput.value.trim() : '';
-      renderCards(area, students, formMasterOverride);
+      await renderCards(area, students, formMasterOverride);
       $('reportWrapper').scrollIntoView({ behavior: 'smooth' });
       showToast(`✅ ${students.length} cards generated for ${currentClass} (${currentTerm})`);
     })
@@ -5036,12 +5066,20 @@ function calculateAnnualPositions(students) {
    4. Build HTML card for each student
    5. Generate QR codes
    ============================================================ */
-/* Simple grey silhouette used when a student has no photo on file */
+/* Simple grey silhouette — no longer used on the report card itself
+   (kept here in case it's needed again), now that the top-right box
+   always shows the Coat of Arms below instead of a student photo. */
 const RC_DEFAULT_PHOTO_SVG = `<svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
   <rect width="64" height="64" fill="#EDE0CC"/>
   <circle cx="32" cy="24" r="12" fill="#A98A6D"/>
   <path d="M10 58c0-14 10-22 22-22s22 8 22 22" fill="#A98A6D"/>
 </svg>`;
+
+/* 👉 Report card top-right logo (Coat of Arms) — direct image link.
+   Shown on EVERY student's report card in the box that used to hold
+   the student's own passport photo. Change this link any time to
+   swap the image. */
+const RC_COAT_OF_ARMS_URL = "https://i.postimg.cc/Kv54wr7P/coat-of-arm.jpg";
 
 /* Lenient date parser: handles ISO ("2026-09-12"), "DD/MM/YYYY", and
    free-text school dates like "12 Sept. 2026" or "12th September 2026". */
@@ -5076,8 +5114,14 @@ function calcHolidayDuration(closingRaw, resumptionRaw) {
   return `${days} Day${days === 1 ? '' : 's'}`;
 }
 
-function renderCards(container, rawStudents, formMasterOverride) {
+async function renderCards(container, rawStudents, formMasterOverride) {
   container.innerHTML = '';
+
+  // START CUSTOM EDIT — Dynamic Form Master / Headmaster
+  // Make sure the Teachers Master List (with its "Rank" and "SignUrl"
+  // columns) is loaded before we start building signature blocks below.
+  await ensureTeacherDirectoryLoaded();
+  // END CUSTOM EDIT
 
   // Detect subjects from column headers (e.g. "Mathematics_CA1" → "Mathematics")
   const allHeaders = Object.keys(rawStudents[0]);
@@ -5251,12 +5295,29 @@ function renderCards(container, rawStudents, formMasterOverride) {
       const catClass = getCardCategoryClass(stu.category);
       card.className = `card ${catClass}`;
 
-      /* Authority: Headmaster (primary school only) */
-      const authorityName    = SCHOOL_CONFIG.headmasterName;
-      const authoritySig     = SCHOOL_CONFIG.headmasterSig;
+      /* Authority: Headmaster (primary school only)
+         START CUSTOM EDIT — Dynamic Form Master / Headmaster
+         Name + signature now come from the Teachers Master List sheet:
+         whichever staff row has Rank = "Headmaster" supplies the
+         headmaster's name/SignUrl, and whichever row has
+         Rank = "Form Master" (matched to this student's class via
+         the teacher's "Primary N" columns, if more than one exists)
+         supplies the form master's. If nobody in the sheet carries
+         that rank yet, it quietly falls back to the SCHOOL_CONFIG
+         defaults below so nothing breaks. */
+      const headmasterStaff   = findStaffByRank('Headmaster');
+      const formMasterStaff   = findStaffByRank('Form Master', stu.classType);
+
+      const authorityName    = headmasterStaff ? headmasterStaff.Name    : SCHOOL_CONFIG.headmasterName;
+      const authoritySig     = headmasterStaff ? headmasterStaff.SignUrl : SCHOOL_CONFIG.headmasterSig;
       const authorityTitle   = 'Headmaster';
-      const formMasterName   = (formMasterOverride && formMasterOverride.trim()) ? formMasterOverride.trim() : SCHOOL_CONFIG.primaryFormMasterName;
-      const formMasterSig    = SCHOOL_CONFIG.primaryFormMasterSig;
+      const formMasterName   = (formMasterOverride && formMasterOverride.trim())
+                                  ? formMasterOverride.trim()
+                                  : (formMasterStaff ? formMasterStaff.Name : SCHOOL_CONFIG.primaryFormMasterName);
+      const formMasterSig    = (formMasterOverride && formMasterOverride.trim())
+                                  ? SCHOOL_CONFIG.primaryFormMasterSig
+                                  : (formMasterStaff ? formMasterStaff.SignUrl : SCHOOL_CONFIG.primaryFormMasterSig);
+      // END CUSTOM EDIT
       const website          = SCHOOL_CONFIG.primaryWebsite;
 
       /* Logo HTML */
@@ -5376,10 +5437,13 @@ function renderCards(container, rawStudents, formMasterOverride) {
       if (website) contactParts.push(`<span>Website: <a href="${website}" target="_blank" style="color:inherit;text-decoration:none;">${escapeHtml(website)}</a></span>`);
       const contactHtml = contactParts.length ? `<div class="rc-contact">${contactParts.join('')}</div>` : '';
 
-      /* ─── Student photo (falls back to a placeholder silhouette) ─── */
-      const photoHtml = stu['Photo']
-        ? `<img src="${escapeHtml(stu['Photo'])}" alt="" onerror="this.parentElement.innerHTML=RC_DEFAULT_PHOTO_SVG">`
-        : RC_DEFAULT_PHOTO_SVG;
+      /* ─── Top-right report card image — Coat of Arms ───
+         START CUSTOM EDIT — was previously the student's own passport
+         photo (or a placeholder silhouette if no "Photo" column value
+         was found). Now always shows the school's Coat of Arms logo
+         instead, on every report card, via RC_COAT_OF_ARMS_URL. */
+      const photoHtml = `<img src="${RC_COAT_OF_ARMS_URL}" alt="Coat of Arms" onerror="this.style.opacity='0'">`;
+      // END CUSTOM EDIT
 
       /* ─── Misc bio-data fields ─── */
       const dob          = escapeHtml(stu['Date of Birth'] || stu['DOB'] || '');
@@ -7574,13 +7638,20 @@ async function printPositionListDoc(className) {
    START CUSTOM EDIT SECTION — Teacher Directory
    Purpose: Full teacher/staff list synced from a Google Sheet CSV
    (columns: TeacherID, Name, Phone, Address, email, Password, Rank,
-   Primary 1, Primary 2, Primary 3, Primary 4, Primary 5, Primary 6
-   — the "Primary N" columns hold the subject(s) that teacher takes
-   in that class, comma-separated e.g. "English Language, Mathematics").
+   SignUrl, Primary 1, Primary 2, Primary 3, Primary 4, Primary 5,
+   Primary 6 — the "Primary N" columns hold the subject(s) that
+   teacher takes in that class, comma-separated e.g. "English
+   Language, Mathematics").
    "Password" = login password for that row. "Rank" = "Admin" opens
    the Admin Dashboard on login, anything else (e.g. "Teacher") opens
    the Teacher Dashboard — this is the SAME sheet the Staff & Admin
-   Login screen authenticates against.
+   Login screen authenticates against. "Rank" is ALSO how the report
+   card finds its Headmaster/Form Master: a row with Rank =
+   "Headmaster" or Rank = "Form Master" has its Name + SignUrl
+   pulled onto the report card's signature block automatically
+   (see findStaffByRank() / ensureTeacherDirectoryLoaded() below).
+   "SignUrl" = a direct image link (e.g. from PostImage) to that
+   staff member's signature.
    Letter-headed, downloadable and printable.
    ============================================================ */
 
@@ -7637,6 +7708,78 @@ function getTeacherClassesTaught(t) {
   return out;
 }
 
+/* START CUSTOM EDIT SECTION — Dynamic Form Master / Headmaster
+   Purpose: Maps each raw Teacher Directory row into the enriched
+   object used everywhere in the app. Pulled out into its own
+   function (instead of living inline inside loadTeacherDirectory)
+   so the report-card renderer can build/reuse the SAME data
+   — including the new "SignUrl" column — via a silent loader
+   that runs even if the admin never opened the Teacher Directory
+   tab. Accepted column names for the signature link (any ONE of
+   these headers works): SignUrl, Sign Url, Signature, SignatureUrl,
+   Sign Image, Sign. */
+function buildTeacherDirectoryReady(rawRecords) {
+  return rawRecords.map(t => ({
+    TeacherID: t['TeacherID'] || t['Teacher ID'] || t['StaffID'] || t['Staff ID'] || '—',
+    Name:      t['Name'] || '—',
+    Phone:     t['Phone'] || '—',
+    Address:   t['Address'] || '—',
+    Email:     t['email'] || t['Email'] || '—',
+    // Login credentials — now sourced from the sheet, not the code.
+    // "Password" column = this staff member's login password.
+    // "Rank" column = "Admin" for admin access, anything else (e.g.
+    // "Teacher", "Form Master", "Headmaster") opens the regular
+    // Teacher Dashboard. "Form Master" and "Headmaster" ranks are
+    // also used to auto-fill the report card's signature block.
+    Password:  t['Password'] || t['password'] || '',
+    Rank:      (t['Rank'] || t['rank'] || t['Role'] || t['role'] || 'Teacher').trim(),
+    // Direct image link for this staff member's signature, entered
+    // in a "SignUrl" column on the Teachers Master List sheet.
+    SignUrl:   (t['SignUrl'] || t['Sign Url'] || t['Signature'] || t['SignatureUrl'] || t['Sign Image'] || t['Sign'] || '').trim(),
+    classes:   getTeacherClassesTaught(t)
+  }));
+}
+
+/** Silently ensures the Teacher Directory (Teachers Master List) is
+    loaded into teacherDirectoryReady, WITHOUT touching any DOM/UI
+    (no loading spinner, no toast) — safe to call before rendering
+    report cards even if the admin never visited the Teacher
+    Directory tab this session. Loads once; call again with
+    force=true to refresh (e.g. after the sheet was edited). */
+async function ensureTeacherDirectoryLoaded(force) {
+  if (teacherDirLoadedOnce && !force) return;
+  if (!TEACHER_DIRECTORY_CSV_URL || TEACHER_DIRECTORY_CSV_URL.indexOf('PASTE_YOUR') === 0) return;
+  try {
+    const csv = await fetchCSV(TEACHER_DIRECTORY_CSV_URL);
+    teacherDirectoryData = parseTeacherDirectoryCSV(csv);
+    teacherDirectoryReady = buildTeacherDirectoryReady(teacherDirectoryData);
+    teacherDirLoadedOnce = true;
+  } catch (e) {
+    // Non-fatal: report cards will just fall back to SCHOOL_CONFIG's
+    // hardcoded headmaster/form master name+signature.
+    console.error('Could not auto-load Teacher Directory for signatures:', e);
+  }
+}
+
+/** Finds a staff member by their "Rank" column (e.g. "Headmaster",
+    "Form Master"), case/spacing-insensitive. When classType is
+    given (e.g. "Primary 4") and more than one staff member shares
+    that rank, it narrows to whoever is assigned to teach that class
+    (via their "Primary N" columns) — so each class can have its own
+    Form Master. Returns null if nobody in the sheet has that rank. */
+function findStaffByRank(rankKeyword, classType) {
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const target = norm(rankKeyword);
+  let matches = teacherDirectoryReady.filter(t => norm(t.Rank) === target);
+  if (classType && matches.length > 1) {
+    const classNorm = norm(classType);
+    const classMatches = matches.filter(t => t.classes.some(c => norm(c.className) === classNorm));
+    if (classMatches.length) matches = classMatches;
+  }
+  return matches[0] || null;
+}
+/* END CUSTOM EDIT SECTION — Dynamic Form Master / Headmaster */
+
 function setTeacherDirLoading(on) {
   const loader = $('teacherdir-loading');
   if (!loader) return;
@@ -7656,20 +7799,7 @@ async function loadTeacherDirectory(force) {
   try {
     const csv = await fetchCSV(TEACHER_DIRECTORY_CSV_URL);
     teacherDirectoryData = parseTeacherDirectoryCSV(csv);
-    teacherDirectoryReady = teacherDirectoryData.map(t => ({
-      TeacherID: t['TeacherID'] || t['Teacher ID'] || t['StaffID'] || t['Staff ID'] || '—',
-      Name:      t['Name'] || '—',
-      Phone:     t['Phone'] || '—',
-      Address:   t['Address'] || '—',
-      Email:     t['email'] || t['Email'] || '—',
-      // Login credentials — now sourced from the sheet, not the code.
-      // "Password" column = this staff member's login password.
-      // "Rank" column = "Admin" for admin access, anything else (e.g.
-      // "Teacher") opens the regular Teacher Dashboard.
-      Password:  t['Password'] || t['password'] || '',
-      Rank:      (t['Rank'] || t['rank'] || t['Role'] || t['role'] || 'Teacher').trim(),
-      classes:   getTeacherClassesTaught(t)
-    }));
+    teacherDirectoryReady = buildTeacherDirectoryReady(teacherDirectoryData);
     teacherDirLoadedOnce = true;
     if (!teacherDirectoryReady.length) {
       showToast('⚠️ Teacher Directory sheet loaded but appears empty.', 'error');
